@@ -1,19 +1,14 @@
 <h1 align="center">cmd_op</h1>
 
-<p align="center"><sub>office-command-operate · <b>cmd_op</b></sub></p>
-
 <p align="center">
-  <b>The Office suite built for AI agents.</b><br/>
-  Create, read, and edit Word, Excel, and PowerPoint from one self-contained binary —<br/>
-  deterministic JSON, a built-in renderer, and no Microsoft Office required.
-</p>
-
-<p align="center">
-  <b>1 binary</b> &nbsp;·&nbsp; <b>3 formats</b> &nbsp;·&nbsp; <b>350+ functions</b> &nbsp;·&nbsp; <b>0 dependencies</b> &nbsp;·&nbsp; <b>JSON everywhere</b>
+  <a href="https://github.com/karlmoriaty/office-command-operate">
+    <img src="assets/readme-hero.png" alt="cmd_op — the Office suite built for AI agents. Word, Excel, and PowerPoint from one self-contained binary." width="100%">
+  </a>
 </p>
 
 <p align="center">
   <a href="https://github.com/karlmoriaty/office-command-operate/releases"><img src="https://img.shields.io/github/v/release/karlmoriaty/office-command-operate?style=flat-square&label=release" alt="Release"></a>
+  <a href="https://github.com/karlmoriaty/office-command-operate/stargazers"><img src="https://img.shields.io/github/stars/karlmoriaty/office-command-operate?style=flat-square&label=stars" alt="Stars"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue?style=flat-square" alt="License"></a>
   <a href="https://www.npmjs.com/package/cmd_op"><img src="https://img.shields.io/npm/v/cmd_op?style=flat-square&label=npm" alt="npm"></a>
   <a href="https://pypi.org/project/cmd-op-sdk/"><img src="https://img.shields.io/pypi/v/cmd-op-sdk?style=flat-square&label=pypi" alt="PyPI"></a>
@@ -24,15 +19,16 @@
 <p align="center"><b>English</b> · <a href="README_de.md">Deutsch</a> · <a href="README_fr.md">Français</a> · <a href="README_zh.md">中文</a> · <a href="README_ja.md">日本語</a> · <a href="README_ko.md">한국어</a></p>
 
 <p align="center"><sub>
-<a href="#the-loop">The loop</a> ·
 <a href="#quick-start">Quick start</a> ·
+<a href="#the-loop">The loop</a> ·
+<a href="#showcase">Showcase</a> ·
 <a href="#what-makes-it-different">Why it's different</a> ·
 <a href="#core-capabilities">Capabilities</a> ·
-<a href="#showcase">Showcase</a> ·
 <a href="#for-ai-agents">AI agents</a> ·
 <a href="#sdks">SDKs</a> ·
 <a href="#command-reference">Commands</a> ·
-<a href="#installation">Install</a>
+<a href="#installation">Install</a> ·
+<a href="#contributing">Contributing</a>
 </sub></p>
 
 ---
@@ -41,17 +37,40 @@ cmd_op gives any AI agent full control of `.docx`, `.xlsx`, and `.pptx` — from
 
 > **What sets it apart is that the agent can see.** A built-in, high-fidelity rendering engine turns documents into HTML and PNG, so an agent can look at its own output, spot an overflowing title or an overlapping shape, and fix it — closing the *render → look → fix* loop without a human in between.
 
-## The loop
 
-```text
-agent ──writes JSON──▶ cmd_op ──renders──▶ HTML / PNG
-  ▲                    (1 binary)                  │
-  └────────── sees the result, fixes, retries ─────┘
-```
+## Choose your path
 
-Every other Office library hands the agent a blind API. cmd_op gives it eyes: `view html`, `view screenshot`, and `watch` render the real layout, so mistakes get caught by the agent itself — in CI, in Docker, on a server with no display.
+<table>
+<tr>
+<td width="33%" valign="top">
+<br/>
+<b>Building an agent</b><br/>
+<sub>Give it hands and eyes. One install wires the binary, the skill file, and MCP into Claude Code, Cursor, Copilot, and the rest.</sub><br/><br/>
+<a href="#for-ai-agents">Agent setup →</a>
+<br/><br/>
+</td>
+<td width="33%" valign="top">
+<br/>
+<b>Writing automation</b><br/>
+<sub>One CLI for every format, JSON in and JSON out. Script it, pipe it, or call it from Python and Node.</sub><br/><br/>
+<a href="#quick-start">Quick start →</a> · <a href="#sdks">SDKs</a>
+<br/><br/>
+</td>
+<td width="33%" valign="top">
+<br/>
+<b>Just exploring</b><br/>
+<sub>See what AI agents already build with it — decks, papers, and dashboards, no templates and no manual editing.</sub><br/><br/>
+<a href="#showcase">Showcase →</a>
+<br/><br/>
+</td>
+</tr>
+</table>
 
 ## Quick start
+
+<p><sub>Zero to a live document in under a minute.</sub></p>
+
+Install — one line, no runtime, no Office:
 
 ```bash
 # Linux
@@ -61,19 +80,88 @@ curl -fsSL https://raw.githubusercontent.com/karlmoriaty/office-command-operate/
 irm https://raw.githubusercontent.com/karlmoriaty/office-command-operate/main/install.ps1 | iex
 ```
 
+Create a deck and open the live preview:
+
 ```bash
 cmd_op create deck.pptx
 
 # Live preview → opens http://localhost:26315 and refreshes on every edit
 cmd_op watch deck.pptx
+```
 
-# In a second terminal: every add / set / remove updates the browser instantly
+In a second terminal, every edit lands in the browser instantly:
+
+```bash
 cmd_op add deck.pptx / --type slide --prop title="Hello, World!"
 ```
 
 That's the whole loop. Every `add`, `set`, or `remove` refreshes the preview in real time, so the browser becomes your feedback surface.
 
+## The loop
+
+<p><sub>Render → look → fix, without a human in between.</sub></p>
+
+<p align="center">
+  <img src="assets/readme-loop.png" alt="The loop: the agent writes JSON, cmd_op renders HTML or PNG, the agent inspects the result and fixes it, retrying until it passes" width="100%">
+</p>
+
+Every other Office library hands the agent a blind API. cmd_op gives it eyes: `view html`, `view screenshot`, and `watch` render the real layout, so mistakes get caught by the agent itself — in CI, in Docker, on a server with no display.
+
+
+<a name="showcase"></a>
+
+<h2 align="center">Showcase</h2>
+
+<p align="center">Every document below was created entirely by AI agents through cmd_op —<br/>
+no templates, no manual editing.</p>
+
+<p align="center"><b>PowerPoint</b></p>
+
+<table>
+<tr>
+<td width="33%"><img src="assets/designwhatmovesyou.gif" alt="cmd_op design presentation (PowerPoint)"></td>
+<td width="33%"><img src="assets/horizon.gif" alt="cmd_op business presentation (PowerPoint)"></td>
+<td width="33%"><img src="assets/efforless.gif" alt="cmd_op tech presentation (PowerPoint)"></td>
+</tr>
+<tr>
+<td width="33%"><img src="assets/blackhole.gif" alt="cmd_op space presentation (PowerPoint)"></td>
+<td width="33%"><img src="assets/first-ppt-gaming.gif" alt="cmd_op gaming presentation (PowerPoint)"></td>
+<td width="33%"><img src="assets/shiba.gif" alt="cmd_op creative presentation (PowerPoint)"></td>
+</tr>
+</table>
+
+<details>
+<summary><strong>More examples — Word documents and Excel spreadsheets</strong></summary>
+
+<br/>
+
+<p align="center"><strong>Word</strong></p>
+
+<table>
+<tr>
+<td width="33%"><img src="assets/showcase/word1.gif" alt="cmd_op academic paper (Word)"></td>
+<td width="33%"><img src="assets/showcase/word2.gif" alt="cmd_op project proposal (Word)"></td>
+<td width="33%"><img src="assets/showcase/word3.gif" alt="cmd_op annual report (Word)"></td>
+</tr>
+</table>
+
+<p align="center"><strong>Excel</strong></p>
+
+<table>
+<tr>
+<td width="33%"><img src="assets/showcase/excel1.gif" alt="cmd_op budget tracker (Excel)"></td>
+<td width="33%"><img src="assets/showcase/excel2.gif" alt="cmd_op gradebook (Excel)"></td>
+<td width="33%"><img src="assets/showcase/excel3.gif" alt="cmd_op sales dashboard (Excel)"></td>
+</tr>
+</table>
+
+</details>
+
+---
+
 ## What makes it different
+
+<p><sub>Six ideas that turn a blind library into a feedback loop.</sub></p>
 
 <table>
 <tr>
@@ -112,9 +200,9 @@ The .NET runtime is embedded. No Office, no Python, no COM — just download, ru
 </tr>
 </table>
 
-Everything below is a detail of these six ideas.
-
 ## Core capabilities
+
+<p><sub>The detail behind the pitch — every item ships in the single binary.</sub></p>
 
 ### Rendering engine — the agent's eyes
 
@@ -289,55 +377,6 @@ Full [i18n & RTL support](docs/i18n.md) (per-script font slots, per-script BCP-4
 </details>
 
 ---
-
-<a name="showcase"></a>
-
-<h2 align="center">Showcase</h2>
-
-<p align="center">Every document below was created entirely by AI agents through cmd_op —<br/>
-no templates, no manual editing.</p>
-
-<p align="center"><b>PowerPoint</b></p>
-
-<table>
-<tr>
-<td width="33%"><img src="assets/designwhatmovesyou.gif" alt="cmd_op design presentation (PowerPoint)"></td>
-<td width="33%"><img src="assets/horizon.gif" alt="cmd_op business presentation (PowerPoint)"></td>
-<td width="33%"><img src="assets/efforless.gif" alt="cmd_op tech presentation (PowerPoint)"></td>
-</tr>
-<tr>
-<td width="33%"><img src="assets/blackhole.gif" alt="cmd_op space presentation (PowerPoint)"></td>
-<td width="33%"><img src="assets/first-ppt-gaming.gif" alt="cmd_op gaming presentation (PowerPoint)"></td>
-<td width="33%"><img src="assets/shiba.gif" alt="cmd_op creative presentation (PowerPoint)"></td>
-</tr>
-</table>
-
-<details>
-<summary><strong>More examples — Word documents and Excel spreadsheets</strong></summary>
-
-<br/>
-
-<p align="center"><strong>Word</strong></p>
-
-<table>
-<tr>
-<td width="33%"><img src="assets/showcase/word1.gif" alt="cmd_op academic paper (Word)"></td>
-<td width="33%"><img src="assets/showcase/word2.gif" alt="cmd_op project proposal (Word)"></td>
-<td width="33%"><img src="assets/showcase/word3.gif" alt="cmd_op annual report (Word)"></td>
-</tr>
-</table>
-
-<p align="center"><strong>Excel</strong></p>
-
-<table>
-<tr>
-<td width="33%"><img src="assets/showcase/excel1.gif" alt="cmd_op budget tracker (Excel)"></td>
-<td width="33%"><img src="assets/showcase/excel2.gif" alt="cmd_op gradebook (Excel)"></td>
-<td width="33%"><img src="assets/showcase/excel3.gif" alt="cmd_op sales dashboard (Excel)"></td>
-</tr>
-</table>
-
-</details>
 
 ## For AI agents
 
@@ -691,13 +730,20 @@ Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download) for compilatio
 Browse the server's tools and quality score, or test it online with the
 [MCP Inspector](https://glama.ai/mcp/inspector).
 
+
+## Contributing
+
+<p><sub>Early project, moving fast — help is welcome.</sub></p>
+
+- **Found a bug?** Open an [issue](https://github.com/karlmoriaty/office-command-operate/issues) with the command you ran and its `--json` output; that is usually enough to reproduce.
+- **Want to build?** [CONTRIBUTING.md](CONTRIBUTING.md) covers the layout, build, and test commands.
+- **Want to co-maintain?** The project is looking for co-maintainers at 2–4 h/week across any module — join the [co-maintainer thread](https://github.com/karlmoriaty/office-command-operate/discussions/1).
+
 ## License
 
 [Apache License 2.0](LICENSE) · © 2026 karlmoriaty
 
 Bug reports and contributions are welcome on [GitHub Issues](https://github.com/karlmoriaty/office-command-operate/issues).
-
-The project is looking for co-maintainers — see [CONTRIBUTING.md](CONTRIBUTING.md) and the [co-maintainer thread](https://github.com/karlmoriaty/office-command-operate/discussions/1).
 
 ---
 
