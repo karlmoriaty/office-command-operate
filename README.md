@@ -665,6 +665,7 @@ cmd_op
 
 - **By format:** [Word](docs/reference/docx.md) · [Excel](docs/reference/xlsx.md) · [PowerPoint](docs/reference/pptx.md)
 - **All commands:** [docs/README.md](docs/README.md)
+- **Wiki:** [GitHub Wiki](https://github.com/karlmoriaty/office-command-operate/wiki) — quick start, FAQ, and architecture notes
 - **Workflows:** [examples/](examples/) — copy-paste scripts for Word, Excel, and PowerPoint, with output files included
 - **Troubleshooting:** [common errors and solutions](docs/troubleshooting.md)
 - **Agent guide:** [SKILL.md](SKILL.md) — decision tree for navigating the docs
