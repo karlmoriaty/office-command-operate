@@ -581,7 +581,7 @@ public partial class ExcelHandler
         var cell = row.Elements<Cell>().FirstOrDefault(c =>
             c.CellReference?.Value?.Equals(cellRef, StringComparison.OrdinalIgnoreCase) == true);
         created = cell == null;
-        if (created)
+        if (cell == null)
         {
             cell = new Cell { CellReference = cellRef.ToUpperInvariant() };
             // Insert in column order

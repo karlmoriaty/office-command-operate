@@ -187,7 +187,7 @@ static partial class CommandBuilder
             // the old `|| unsupported.Count>0` term was redundant.
             bool allFailed = applied.Count == 0 && stillUnsupported.Count > 0;
             Console.WriteLine(allFailed
-                ? OutputFormatter.WrapEnvelopeError(outputMsg, allWarnings.Count > 0 ? allWarnings : null)
+                ? OutputFormatter.WrapEnvelopeError(outputMsg, "unsupported_property", allWarnings.Count > 0 ? allWarnings : null)
                 : OutputFormatter.WrapEnvelopeText(outputMsg, allWarnings.Count > 0 ? allWarnings : null, findMatchCount));
         }
         else

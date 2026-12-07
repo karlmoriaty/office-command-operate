@@ -139,14 +139,14 @@ static partial class CommandBuilder
                 if (selection == null)
                 {
                     var err = $"No watch process is running for {file.Name}. Start one with: cmd_op watch {file.Name}";
-                    if (json) Console.WriteLine(OutputFormatter.WrapEnvelopeError(err));
+                    if (json) Console.WriteLine(OutputFormatter.WrapEnvelopeError(err, "watch_not_running"));
                     else Console.Error.WriteLine(err);
                     return 1;
                 }
                 if (selection.Length == 0)
                 {
                     var err = "No elements are currently selected. Click or drag-select in the watch browser first.";
-                    if (json) Console.WriteLine(OutputFormatter.WrapEnvelopeError(err));
+                    if (json) Console.WriteLine(OutputFormatter.WrapEnvelopeError(err, "no_selection"));
                     else Console.Error.WriteLine(err);
                     return 1;
                 }
@@ -181,14 +181,14 @@ static partial class CommandBuilder
                     // path, etc.). Surface the actual reason instead of silently
                     // returning success with an empty id.
                     var msg = targetPaths.Count > 1 ? $"{targetPath}: {rex.Message}" : rex.Message;
-                    if (json) Console.WriteLine(OutputFormatter.WrapEnvelopeError(msg));
+                    if (json) Console.WriteLine(OutputFormatter.WrapEnvelopeError(msg, "mark_rejected"));
                     else Console.Error.WriteLine(msg);
                     return 1;
                 }
                 if (id == null)
                 {
                     var err = $"No watch process is running for {file.Name}. Start one with: cmd_op watch {file.Name}";
-                    if (json) Console.WriteLine(OutputFormatter.WrapEnvelopeError(err));
+                    if (json) Console.WriteLine(OutputFormatter.WrapEnvelopeError(err, "watch_not_running"));
                     else Console.Error.WriteLine(err);
                     return 1;
                 }
@@ -267,14 +267,14 @@ static partial class CommandBuilder
             if (allVal && !string.IsNullOrEmpty(pathVal))
             {
                 var err = "Specify either --path or --all, not both.";
-                if (json) Console.WriteLine(OutputFormatter.WrapEnvelopeError(err));
+                if (json) Console.WriteLine(OutputFormatter.WrapEnvelopeError(err, "invalid_argument"));
                 else Console.Error.WriteLine(err);
                 return 2;
             }
             if (!allVal && string.IsNullOrEmpty(pathVal))
             {
                 var err = "Must specify either --path <p> or --all.";
-                if (json) Console.WriteLine(OutputFormatter.WrapEnvelopeError(err));
+                if (json) Console.WriteLine(OutputFormatter.WrapEnvelopeError(err, "invalid_argument"));
                 else Console.Error.WriteLine(err);
                 return 2;
             }
@@ -284,7 +284,7 @@ static partial class CommandBuilder
             if (removed == null)
             {
                 var err = $"No watch process is running for {file.Name}.";
-                if (json) Console.WriteLine(OutputFormatter.WrapEnvelopeError(err));
+                if (json) Console.WriteLine(OutputFormatter.WrapEnvelopeError(err, "watch_not_running"));
                 else Console.Error.WriteLine(err);
                 return 1;
             }

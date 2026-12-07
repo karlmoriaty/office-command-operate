@@ -505,7 +505,7 @@ internal partial class FormulaEvaluator
 
     private static string CellKey(FormulaResult? c)
     {
-        if (c == null || c.IsBlank) return " ";
+        if (c == null || c.IsBlank) return "\0";
         if (c.IsNumeric) return "n:" + c.NumericValue!.Value.ToString("R", CultureInfo.InvariantCulture);
         if (c.IsBool) return "b:" + (c.BoolValue!.Value ? 1 : 0);
         if (c.IsError) return "e:" + c.ErrorValue;

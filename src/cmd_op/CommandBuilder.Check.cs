@@ -29,12 +29,11 @@ static partial class CommandBuilder
             var errors = handler.Validate();
             if (json)
             {
-                var validationJson = FormatValidationErrors(errors);
-                // JSON Envelope contract: validate is a *judgment* command —
-                // schema errors mean the document failed validation, so the
-                // envelope must reflect that on success. exit code already
-                // mirrors this at line below.
-                Console.WriteLine(OutputFormatter.WrapEnvelope(validationJson, success: errors.Count == 0));
+                // Single envelope shape on every code path: zero errors is a
+                // success, schema errors are a judgment failure carrying both
+                // the structured report (data) and a contract-compliant
+                // error object. The resident path emits the same payload.
+                Console.WriteLine(OutputFormatter.WrapValidationReport(errors));
             }
             else
             {

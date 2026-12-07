@@ -898,6 +898,16 @@ public class ResidentServer : IDisposable
                 var isFailure = string.IsNullOrEmpty(stdout) && warnings is { Count: > 0 }
                     || stdout.StartsWith("No properties applied", StringComparison.Ordinal)
                     || stdout.StartsWith("Error: No properties applied", StringComparison.Ordinal);
+                // A stderr-only failure has no stdout to use as the error text;
+                // fall back to the first diagnostic line so the envelope never
+                // carries an empty failure message.
+                var failureMessage = !string.IsNullOrWhiteSpace(stdout)
+                    ? stdout
+                    : warnings is { Count: > 0 } ? warnings[0].Message : "Command failed.";
+                var failureCode = failureMessage.StartsWith("Error: No properties applied", StringComparison.Ordinal)
+                    || failureMessage.StartsWith("No properties applied", StringComparison.Ordinal)
+                    ? "unsupported_property"
+                    : "command_failed";
                 // JSON Envelope contract: propagate judgment-command verdicts
                 // (batch / validate) into envelope.success so it agrees with
                 // exit code on line below. Without this the resident path
@@ -921,7 +931,7 @@ public class ResidentServer : IDisposable
                     envelope = IsJson(stdout)
                         ? OutputFormatter.WrapEnvelope(stdout, warnings, success: businessSuccess)
                         : isFailure
-                            ? OutputFormatter.WrapEnvelopeError(stdout, warnings)
+                            ? OutputFormatter.WrapEnvelopeError(failureMessage, failureCode, warnings)
                             : OutputFormatter.WrapEnvelopeText(stdout, warnings, success: businessSuccess);
                 }
                 // BUG-R11-03: JSON-mode exit code must match text mode. Previously
@@ -1244,7 +1254,7 @@ public class ResidentServer : IDisposable
                 NotifyWatchFullRefresh();
                 break;
             case "validate":
-                ExecuteValidate();
+                ExecuteValidate(request);
                 break;
             case "save":
                 ExecuteSave();
@@ -2095,10 +2105,20 @@ public class ResidentServer : IDisposable
     // the request to exit 2 (applied with caveats), never 1.
     private bool _lastRawMutationHadValidationCaveats;
 
-    private void ExecuteValidate()
+    private void ExecuteValidate(ResidentRequest request)
     {
         var errors = _handler.Validate();
         _lastValidateErrorCount = errors.Count;
+        if (request.Json)
+        {
+            // Same envelope as the one-shot path (CommandBuilder.Check.cs):
+            // success with data {count, errors[]} when clean; judgment failure
+            // with a contract-compliant error object plus the structured report
+            // when schema errors exist. Writing the envelope here lets
+            // IsAlreadyWrappedEnvelope forward it without re-wrapping.
+            Console.WriteLine(OutputFormatter.WrapValidationReport(errors));
+            return;
+        }
         if (errors.Count == 0)
         {
             Console.WriteLine("Validation passed: no errors found.");

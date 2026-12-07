@@ -1,6 +1,6 @@
 # cmd_op create
 
-> Generated from `cmd_op help create` (v1.3.2). The CLI's help output is authoritative; regenerate this page after CLI changes.
+> Generated from `cmd_op help create` (v1.3.4). The CLI's help output is authoritative; regenerate this page after CLI changes.
 
 ```text
 Description:

@@ -103,7 +103,7 @@ static partial class CommandBuilder
         {
             var msg = $"no watch running for {Path.GetFileName(filePath)}. Start one with: cmd_op watch \"{filePath}\"";
             if (json)
-                Console.WriteLine(OutputFormatter.WrapEnvelopeError(msg));
+                Console.WriteLine(OutputFormatter.WrapEnvelopeError(msg, "watch_not_running"));
             else
                 Console.Error.WriteLine($"Error: {msg}");
             return 1;

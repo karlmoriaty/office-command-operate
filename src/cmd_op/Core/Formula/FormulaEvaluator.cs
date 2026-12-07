@@ -1187,7 +1187,7 @@ internal partial class FormulaEvaluator
 
     // Sentinel bound to a LAMBDA parameter that the caller did not supply, so
     // ISOMITTED can detect it.
-    private static readonly FormulaResult OmittedArg = new() { StringValue = " __OCLI_OMITTED__" };
+    private static readonly FormulaResult OmittedArg = new() { StringValue = "\0__OCLI_OMITTED__" };
     private static bool IsOmittedArg(object? o) => ReferenceEquals(o, OmittedArg);
 
     // Consume `( a, b, … )` (p at the LParen already consumed by the caller) and

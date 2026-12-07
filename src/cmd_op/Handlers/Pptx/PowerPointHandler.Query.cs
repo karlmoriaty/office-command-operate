@@ -1619,7 +1619,11 @@ public partial class PowerPointHandler
         // `slide ...` is supported (ancestor scoping); anything else (e.g.
         // `chart table`) silently fell through to "match first token" and
         // returned charts. Reject explicitly.
+        // Roslyn reports CS8604 here for the non-nullable parameter; the guard
+        // above plus every caller already rule out null. Suppress locally.
+#pragma warning disable CS8604
         var unsupportedDescendant = FindUnsupportedDescendant(selector);
+#pragma warning restore CS8604
         if (unsupportedDescendant != null)
             throw new CliException(
                 $"Unsupported descendant combinator in selector '{selector}': " +

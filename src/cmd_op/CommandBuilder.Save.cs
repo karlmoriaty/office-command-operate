@@ -60,7 +60,7 @@ static partial class CommandBuilder
             {
                 var msg = $"Resident for {file.Name} is running but the save command could not be delivered (main pipe busy or unresponsive).";
                 if (json)
-                    Console.WriteLine(OutputFormatter.WrapEnvelopeError(msg));
+                    Console.WriteLine(OutputFormatter.WrapEnvelopeError(msg, "resident_busy"));
                 else
                     Console.Error.WriteLine($"Error: {msg}");
                 return 3;

@@ -652,7 +652,7 @@ static partial class CommandBuilder
             var fileName = Path.GetFileName(filePath);
             var msg = $"Resident for {fileName} is running but the command could not be delivered (main pipe busy or unresponsive). Retry, or run 'cmd_op close {fileName}' and try again.";
             if (json)
-                Console.WriteLine(OutputFormatter.WrapEnvelopeError(msg));
+                Console.WriteLine(OutputFormatter.WrapEnvelopeError(msg, "resident_busy"));
             else
                 Console.Error.WriteLine($"Error: {msg}");
             return ResidentBusyExitCode;
@@ -690,7 +690,10 @@ static partial class CommandBuilder
             var node = System.Text.Json.Nodes.JsonNode.Parse(envelopeJson) as System.Text.Json.Nodes.JsonObject;
             if (node == null) return null;
             var warnings = node["warnings"] as System.Text.Json.Nodes.JsonArray ?? new System.Text.Json.Nodes.JsonArray();
-            warnings.Add(new System.Text.Json.Nodes.JsonObject { ["message"] = message, ["code"] = code });
+            // Hold the node in a JsonNode variable so the trim-unsafe generic
+            // Add<T> overload isn't selected (IL2026 under PublishTrimmed).
+            System.Text.Json.Nodes.JsonNode warningNode = new System.Text.Json.Nodes.JsonObject { ["message"] = message, ["code"] = code };
+            warnings.Add(warningNode);
             node["warnings"] = warnings;
             return node.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
         }
@@ -1627,26 +1630,6 @@ static partial class CommandBuilder
             @out.WriteLine($"\nBatch complete: {succeeded} succeeded, {failed} failed, {results.Count} total{atomicNote}");
         }
     }
-
-    private static string FormatValidationErrors(List<ValidationError> errors)
-    {
-        var sb = new StringBuilder();
-        sb.Append("{\"count\":").Append(errors.Count).Append(",\"errors\":[");
-        for (int i = 0; i < errors.Count; i++)
-        {
-            if (i > 0) sb.Append(',');
-            var e = errors[i];
-            sb.Append("{\"type\":\"").Append(EscapeJson(e.ErrorType)).Append('"');
-            sb.Append(",\"description\":\"").Append(EscapeJson(e.Description)).Append('"');
-            if (e.Path != null) sb.Append(",\"path\":\"").Append(EscapeJson(e.Path)).Append('"');
-            if (e.Part != null) sb.Append(",\"part\":\"").Append(EscapeJson(e.Part)).Append('"');
-            sb.Append('}');
-        }
-        sb.Append("]}");
-        return sb.ToString();
-    }
-
-    private static string EscapeJson(string s) => s.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\n", "\\n").Replace("\r", "\\r");
 
     internal static List<CliWarning>? ReportNewErrorsAsWarnings(CmdOp.Core.IDocumentHandler handler, HashSet<string> errorsBefore)
     {

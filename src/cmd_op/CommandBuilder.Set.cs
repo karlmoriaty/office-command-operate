@@ -63,14 +63,14 @@ static partial class CommandBuilder
             if (findFlag != null && hasPropFind)
             {
                 var err = "Cannot combine --find and --prop find=. Use --find only.";
-                if (json) Console.WriteLine(OutputFormatter.WrapEnvelopeError(err));
+                if (json) Console.WriteLine(OutputFormatter.WrapEnvelopeError(err, "invalid_argument"));
                 else Console.Error.WriteLine($"Error: {err}");
                 return 1;
             }
             if (replaceFlag != null && hasPropReplace)
             {
                 var err = "Cannot combine --replace and --prop replace=. Use --replace only.";
-                if (json) Console.WriteLine(OutputFormatter.WrapEnvelopeError(err));
+                if (json) Console.WriteLine(OutputFormatter.WrapEnvelopeError(err, "invalid_argument"));
                 else Console.Error.WriteLine($"Error: {err}");
                 return 1;
             }
@@ -115,14 +115,14 @@ static partial class CommandBuilder
                 if (selection == null)
                 {
                     var err = $"No watch process is running for {file.Name}. Start one with: cmd_op watch {file.Name}";
-                    if (json) Console.WriteLine(OutputFormatter.WrapEnvelopeError(err));
+                    if (json) Console.WriteLine(OutputFormatter.WrapEnvelopeError(err, "watch_not_running"));
                     else Console.Error.WriteLine(err);
                     return 1;
                 }
                 if (selection.Length == 0)
                 {
                     var err = "No elements are currently selected. Click or drag-select in the watch browser first.";
-                    if (json) Console.WriteLine(OutputFormatter.WrapEnvelopeError(err));
+                    if (json) Console.WriteLine(OutputFormatter.WrapEnvelopeError(err, "no_selection"));
                     else Console.Error.WriteLine(err);
                     return 1;
                 }
@@ -157,6 +157,7 @@ static partial class CommandBuilder
                     }).ToList();
                     Console.WriteLine(OutputFormatter.WrapEnvelopeError(
                         $"Properties specified without --prop flag. Use: cmd_op set <file> <path> --prop {string.Join(" --prop ", unmatchedKvWarnings)}",
+                        "missing_property",
                         kvWarnings));
                 }
                 else
@@ -185,7 +186,7 @@ static partial class CommandBuilder
                     {
                         new() { Message = err, Code = "missing_property", Suggestion = "--prop key=value" }
                     };
-                    Console.WriteLine(OutputFormatter.WrapEnvelopeError(err, missingPropWarnings));
+                    Console.WriteLine(OutputFormatter.WrapEnvelopeError(err, "missing_property", missingPropWarnings));
                 }
                 else
                 {

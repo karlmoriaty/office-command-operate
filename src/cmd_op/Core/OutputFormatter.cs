@@ -242,19 +242,73 @@ internal static class OutputFormatter
 
     /// <summary>
     /// Wraps a failed text result (e.g. all properties unsupported) into an envelope.
-    /// Output: { "success": false, "message": "...", "warnings": [...] }
+    /// Output: { "success": false, "error": { "code": "...", "error": "..." }, "warnings": [...] }
+    ///
+    /// The failure shape must match the documented contract (and the project's
+    /// own envelope-check validator): a failed envelope always carries an
+    /// `error` object with `code` + `error` text. The human-readable text is
+    /// still echoed on top-level `message` for callers that already read it.
     /// </summary>
-    public static string WrapEnvelopeError(string message, List<CliWarning>? warnings = null)
+    public static string WrapEnvelopeError(string message, string code = "command_failed", List<CliWarning>? warnings = null)
     {
         warnings = MergeContextWarnings(warnings);
         var envelope = new JsonObject
         {
             ["success"] = false,
+            ["error"] = new JsonObject
+            {
+                ["code"] = code,
+                ["error"] = message
+            },
             ["message"] = message
         };
 
         if (warnings is { Count: > 0 })
             envelope["warnings"] = JsonSerializer.SerializeToNode(warnings, AppJsonContext.Default.ListCliWarning);
+
+        return envelope.ToJsonString(JsonOptions);
+    }
+
+    /// <summary>
+    /// Wraps a schema-validation report into an envelope. Zero errors is a
+    /// success with the structured report under `data`; any error is a
+    /// judgment failure with a contract-compliant `error` object plus the
+    /// same structured report, so `validate --json` has one shape on every
+    /// code path (resident and one-shot).
+    /// </summary>
+    public static string WrapValidationReport(List<ValidationError> errors)
+    {
+        var errorList = new JsonArray();
+        foreach (var e in errors)
+        {
+            JsonNode node = new JsonObject
+            {
+                ["type"] = e.ErrorType,
+                ["description"] = e.Description
+            };
+            if (e.Path != null) node["path"] = e.Path;
+            if (e.Part != null) node["part"] = e.Part;
+            errorList.Add(node);
+        }
+
+        var envelope = new JsonObject
+        {
+            ["success"] = errors.Count == 0,
+            ["data"] = new JsonObject
+            {
+                ["count"] = errors.Count,
+                ["errors"] = errorList
+            }
+        };
+
+        if (errors.Count > 0)
+        {
+            envelope["error"] = new JsonObject
+            {
+                ["code"] = "validation_failed",
+                ["error"] = $"Found {errors.Count} validation error(s)."
+            };
+        }
 
         return envelope.ToJsonString(JsonOptions);
     }

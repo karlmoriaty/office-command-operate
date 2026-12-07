@@ -464,7 +464,7 @@ For other agents, include the contents of `SKILL.md` in the system prompt or too
 }
 ```
 
-Error codes: `not_found`, `invalid_value`, `unsupported_property`, `invalid_path`, `unsupported_type`, `missing_property`, `file_not_found`, `file_locked`, `invalid_selector`. Misspelled properties are auto-corrected with the closest match.
+Error codes: `not_found`, `invalid_value`, `invalid_argument`, `unsupported_property`, `invalid_path`, `unsupported_type`, `missing_property`, `file_not_found`, `file_locked`, `invalid_selector`, `validation_failed`, `watch_not_running`, `no_selection`, `mark_rejected`, `resident_busy`, `command_failed`. Misspelled properties are auto-corrected with the closest match.
 
 **Mutations** (`set`, `add`, `remove`, `move`, `create` with `--json`):
 
@@ -476,7 +476,8 @@ Error codes: `not_found`, `invalid_value`, `unsupported_property`, `invalid_path
 |-----------|---------|
 | `0` | The operation landed |
 | `1` | It did not — the envelope carries `error` |
-| `2` | It ran with caveats: some property was dropped or a warning was raised. `success` may be `true`; read `success` / `warnings[]`, not the exit code alone |
+| `2` | It ran with caveats (some property was dropped or a warning was raised), or the request was rejected outright as unusable (e.g. every property unsupported, conflicting flags). `success` may be `true` or `false`; read `success` / `error` / `warnings[]`, not the exit code alone |
+| `3` | A resident session owns the file but the command could not be delivered (pipe busy/unresponsive). Retry, or run `cmd_op close <file>` first |
 
 **Recovery loop** — the agent inspects valid children and retries:
 

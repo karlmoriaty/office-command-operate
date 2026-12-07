@@ -1,6 +1,6 @@
 # cmd_op diff
 
-> Generated from `cmd_op help diff` (v1.3.3). The CLI's help output is authoritative; regenerate this page after CLI changes.
+> Generated from `cmd_op help diff` (v1.3.4). The CLI's help output is authoritative; regenerate this page after CLI changes.
 
 ```text
 Description:

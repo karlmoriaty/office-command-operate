@@ -40,7 +40,7 @@ static partial class CommandBuilder
             if (selector == null)
             {
                 var err = $"Cannot resolve scroll target for path '{path}'. Supported: /body/p[N], /body/paragraph[N], /body/table[N], /body/table[N]/tr[R], /body/table[N]/tr[R]/tc[C].";
-                if (json) Console.WriteLine(OutputFormatter.WrapEnvelopeError(err));
+                if (json) Console.WriteLine(OutputFormatter.WrapEnvelopeError(err, "invalid_path"));
                 else Console.Error.WriteLine(err);
                 return 2;
             }
@@ -48,7 +48,7 @@ static partial class CommandBuilder
             if (!WatchServer.IsWatching(file.FullName))
             {
                 var err = $"No watch process is running for {file.Name}.";
-                if (json) Console.WriteLine(OutputFormatter.WrapEnvelopeError(err));
+                if (json) Console.WriteLine(OutputFormatter.WrapEnvelopeError(err, "watch_not_running"));
                 else Console.Error.WriteLine(err);
                 return 1;
             }
@@ -61,14 +61,14 @@ static partial class CommandBuilder
             if (scroll.Kind == ScrollResult.K.NotFound)
             {
                 var err = $"Cannot scroll to '{path}': {scroll.Error}.";
-                if (json) Console.WriteLine(OutputFormatter.WrapEnvelopeError(err));
+                if (json) Console.WriteLine(OutputFormatter.WrapEnvelopeError(err, "not_found"));
                 else Console.Error.WriteLine(err);
                 return 1;
             }
             if (scroll.Kind == ScrollResult.K.NoWatch)
             {
                 var err = $"No watch process is running for {file.Name}.";
-                if (json) Console.WriteLine(OutputFormatter.WrapEnvelopeError(err));
+                if (json) Console.WriteLine(OutputFormatter.WrapEnvelopeError(err, "watch_not_running"));
                 else Console.Error.WriteLine(err);
                 return 1;
             }

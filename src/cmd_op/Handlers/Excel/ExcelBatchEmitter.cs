@@ -284,7 +284,7 @@ public static partial class ExcelBatchEmitter
             // (name, scope) can only be emitted once regardless of ref. Warn
             // when a dropped duplicate carried a DIFFERENT ref — that one is
             // genuinely lost, not just redundant.
-            var dedupKey = props["name"] + " " + props["scope"];
+            var dedupKey = props["name"] + "\0" + props["scope"];
             if (!seenNames.Add(dedupKey))
             {
                 var firstRef = items.LastOrDefault(it => it.Type == "namedrange"

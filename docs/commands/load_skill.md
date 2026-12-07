@@ -1,6 +1,6 @@
 # cmd_op load_skill
 
-> Generated from `cmd_op help load_skill` (v1.3.2). The CLI's help output is authoritative; regenerate this page after CLI changes.
+> Generated from `cmd_op help load_skill` (v1.3.4). The CLI's help output is authoritative; regenerate this page after CLI changes.
 
 ```text
 Usage:
