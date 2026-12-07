@@ -1,10 +1,7 @@
-<h1 align="center">cmd_op</h1>
-
-<p align="center">
-  <a href="https://github.com/karlmoriaty/office-command-operate">
-    <img src="assets/readme-hero.png" alt="cmd_op — the Office suite built for AI agents. Word, Excel, and PowerPoint from one self-contained binary." width="100%">
-  </a>
-</p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme-editorial-dark.svg">
+  <img src="assets/readme-editorial-light.svg" alt="cmd_op — give agents eyes on Office. The Office suite for AI agents: Word, Excel, and PowerPoint from one self-contained binary." width="100%">
+</picture>
 
 <p align="center">
   <a href="https://github.com/karlmoriaty/office-command-operate/releases"><img src="https://img.shields.io/github/v/release/karlmoriaty/office-command-operate?style=flat-square&label=release" alt="Release"></a>

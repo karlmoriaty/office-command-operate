@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 330" width="920" height="330" role="img" aria-labelledby="t d">
+<title id="t">cmd_op — Give agents eyes on Office.</title>
+<desc id="d">Editorial header: Word, Excel, and PowerPoint from one binary, rendered for AI agents.</desc>
+<rect width="920" height="330" fill="#fffdf9"/>
+<g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif">
+<text x="0" y="26" fill="#2457d6" font-size="14" font-weight="700" letter-spacing="3">CMD_OP /</text>
+<text x="920" y="26" fill="#596579" font-size="11" letter-spacing="2" text-anchor="end">OPEN SOURCE &#183; APACHE-2.0</text>
+<line x1="0" y1="46" x2="920" y2="46" stroke="#d8e1ed"/>
+<text x="0" y="150" fill="#202a36" font-family="Georgia,'Times New Roman',serif" font-size="74" letter-spacing="-2.5">Give agents</text>
+<text x="0" y="237" fill="#202a36" font-family="Georgia,'Times New Roman',serif" font-size="74" letter-spacing="-2.5"><tspan fill="#2457d6" font-style="italic">eyes</tspan> on Office.</text>
+<g transform="translate(818 192)">
+<circle r="62" fill="#edf3ff"/>
+<rect x="-31" y="4" width="62" height="13" rx="6.5" fill="#2457d6"/>
+</g>
+<text x="0" y="302" fill="#596579" font-size="12" letter-spacing="2">THE OFFICE SUITE FOR AI AGENTS</text>
+<line x1="612" y1="298" x2="748" y2="298" stroke="#d8e1ed"/>
+<text x="920" y="302" fill="#2457d6" font-size="11" letter-spacing="1.5" text-anchor="end">RENDER &#183; LOOK &#183; FIX</text>
+</g></svg>
