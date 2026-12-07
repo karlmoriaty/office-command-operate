@@ -1,4 +1,4 @@
-// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
+﻿// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
 // SPDX-License-Identifier: Apache-2.0
 
 using DocumentFormat.OpenXml;
@@ -1689,7 +1689,7 @@ public partial class WordHandler
         // Slash-prefixed scoped paths (`/body/ole`, `/header[1]/...`) are left to
         // the dispatch/Get machinery; Word has no comma-union so no comma guard.
         if (string.IsNullOrEmpty(selector) || selector.StartsWith("/")) return results;
-        return Core.SelectorPositionalIndex.TakeNth(selector, results);
+        return Core.MoriatySelectorPositionalIndex.MoriatyTakeNth(selector, results);
     }
 
     // Resolve a `/`-scoped collection path whose last segment is a bare element

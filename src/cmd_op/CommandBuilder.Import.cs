@@ -105,7 +105,7 @@ static partial class CommandBuilder
             {
                 delimiter = ParseImportDelimiter(delimiterOpt);
             }
-            else if (Core.CsvSepDeclaration.TryRead(csvContent, out var declaredSep, out _))
+            else if (Core.MoriatyCsvSepDeclaration.MoriatyTryRead(csvContent, out var declaredSep, out _))
             {
                 delimiter = declaredSep;
             }
@@ -134,7 +134,7 @@ static partial class CommandBuilder
             // Judge the first DATA line: a `sep=X` declaration always contains
             // its own separator, so leaving it in made the warning describe the
             // declaration and then advise a delimiter the user had just chosen.
-            var contentForWarning = Core.CsvSepDeclaration.TryRead(csvContent, out _, out var afterDecl)
+            var contentForWarning = Core.MoriatyCsvSepDeclaration.MoriatyTryRead(csvContent, out _, out var afterDecl)
                 ? afterDecl : csvContent;
             if (LikelyWrongDelimiterWarning(contentForWarning, delimiter) is { } delimWarn)
                 Console.Error.WriteLine(delimWarn);

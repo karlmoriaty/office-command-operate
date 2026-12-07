@@ -1,4 +1,4 @@
-// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
+﻿// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.RegularExpressions;
@@ -735,7 +735,7 @@ public partial class ExcelHandler
                     // Check for known flat-key misuse first, even before generic
                     // attribute fallback — otherwise user typos like `size=14`
                     // would be silently written as unknown XML attributes.
-                    var cellHint = CellPropHints.TryGetHint(key);
+                    var cellHint = MoriatyCellPropHints.MoriatyTryGetHint(key);
                     if (cellHint != null)
                     {
                         unsupported.Add(cellHint);

@@ -1,4 +1,4 @@
-// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
+﻿// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
 // SPDX-License-Identifier: Apache-2.0
 
 using System.CommandLine;
@@ -1248,7 +1248,7 @@ static partial class CommandBuilder
                 {
                     importDelim = ParseImportDelimiter(importDelimRaw);
                 }
-                else if (CmdOp.Core.CsvSepDeclaration.TryRead(item.Text, out var declaredSep, out _))
+                else if (CmdOp.Core.MoriatyCsvSepDeclaration.MoriatyTryRead(item.Text, out var declaredSep, out _))
                 {
                     importDelim = declaredSep;
                 }
@@ -1271,7 +1271,7 @@ static partial class CommandBuilder
                 var importDecimal = ParseImportDecimal(
                     props.TryGetValue("decimal", out var importDec) ? importDec : null, importDelim);
                 // Judge the first DATA line, not a `sep=X` declaration.
-                var importWarnText = CmdOp.Core.CsvSepDeclaration.TryRead(item.Text, out _, out var afterDeclB)
+                var importWarnText = CmdOp.Core.MoriatyCsvSepDeclaration.MoriatyTryRead(item.Text, out _, out var afterDeclB)
                     ? afterDeclB : item.Text;
                 if (LikelyWrongDelimiterWarning(importWarnText, importDelim) is { } importWarn)
                     Console.Error.WriteLine(importWarn);

@@ -1,4 +1,4 @@
-// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
+﻿// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.RegularExpressions;
@@ -945,7 +945,7 @@ public partial class ExcelHandler
             SetInCellImage(cell, inCellImg, inCellAlt);
         }
 
-        // CONSISTENCY(cell-prop-hints): mirror Set's CellPropHints check
+        // CONSISTENCY(cell-prop-hints): mirror Set's MoriatyCellPropHints check
         // here. Before the style filter runs, flag any ambiguous flat
         // keys (e.g. `color` — is it font.color or fill?) as unsupported.
         // Without this, Add silently drops the key while Set loudly
@@ -953,7 +953,7 @@ public partial class ExcelHandler
         var cellHintMessages = new List<string>();
         foreach (var (key, _) in properties)
         {
-            var hint = CellPropHints.TryGetHint(key);
+            var hint = MoriatyCellPropHints.MoriatyTryGetHint(key);
             if (hint != null)
                 cellHintMessages.Add(hint);
         }

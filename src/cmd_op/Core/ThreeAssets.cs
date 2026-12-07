@@ -1,4 +1,4 @@
-// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
+﻿// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
 // SPDX-License-Identifier: Apache-2.0
 
 namespace CmdOp.Core;
@@ -18,20 +18,20 @@ namespace CmdOp.Core;
 /// share one module graph, keeping THREE instances consistent between the
 /// core module and addons.
 /// </summary>
-internal static class ThreeAssets
+internal static class MoriatyThreeAssets
 {
     public const string Version = "0.170.0";
 
-    private const string CdnBase = "https://cdn.jsdelivr.net/npm/three@" + Version;
+    private const string karlCdnBase = "https://cdn.jsdelivr.net/npm/three@" + Version;
 
     /// <summary>Import map JSON — bare-specifier resolution onto the CDN.</summary>
     public static string ImportMapJson =>
-        "{\"imports\":{\"three\":\"" + CdnBase + "/build/three.module.js\","
-        + "\"three/addons/\":\"" + CdnBase + "/examples/jsm/\"}}";
+        "{\"imports\":{\"three\":\"" + karlCdnBase + "/build/three.module.js\","
+        + "\"three/addons/\":\"" + karlCdnBase + "/examples/jsm/\"}}";
 
     /// <summary>CDN fallback for the core module (self-contained ESM build).</summary>
-    public static string CdnEsmThreeUrl => CdnBase + "/+esm";
+    public static string CdnEsmThreeUrl => karlCdnBase + "/+esm";
 
     /// <summary>CDN fallback for GLTFLoader (internal imports rewritten to absolute CDN URLs).</summary>
-    public static string CdnEsmGltfLoaderUrl => CdnBase + "/examples/jsm/loaders/GLTFLoader.js/+esm";
+    public static string CdnEsmGltfLoaderUrl => karlCdnBase + "/examples/jsm/loaders/GLTFLoader.js/+esm";
 }

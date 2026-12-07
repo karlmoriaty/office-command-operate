@@ -1,4 +1,4 @@
-// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
+﻿// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Globalization;
@@ -65,8 +65,8 @@ public partial class ExcelHandler
         // junk first row that shifts every real row down one, so hasHeader
         // freezes and auto-filters the wrong line. Which separator to USE is the
         // caller's call (an explicit --delimiter still wins) — see
-        // Core.CsvSepDeclaration.
-        if (Core.CsvSepDeclaration.TryRead(csvContent, out _, out var withoutSepLine))
+        // Core.MoriatyCsvSepDeclaration.
+        if (Core.MoriatyCsvSepDeclaration.MoriatyTryRead(csvContent, out _, out var withoutSepLine))
             csvContent = withoutSepLine;
 
         // Parse CSV

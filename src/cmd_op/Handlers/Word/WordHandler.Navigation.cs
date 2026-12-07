@@ -1,4 +1,4 @@
-// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
+﻿// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
 // SPDX-License-Identifier: Apache-2.0
 
 using DocumentFormat.OpenXml;
@@ -783,7 +783,7 @@ public partial class WordHandler
                         $"Malformed path segment '{part}'. Multiple predicates are not supported — use a single 'name[...]' form.");
 
                 var rawName = part[..bracketIdx];
-                var name = afterStyles ? rawName : Core.PathAliases.Resolve(rawName);
+                var name = afterStyles ? rawName : Core.MoriatyPathAliases.MoriatyResolve(rawName);
                 var indexStr = part[(bracketIdx + 1)..^1];
                 // Reject empty predicate "p[]" which Int32.TryParse silently
                 // rejects but which then falls through as a StringIndex of "".
@@ -817,7 +817,7 @@ public partial class WordHandler
             }
             else
             {
-                var name = afterStyles ? part : Core.PathAliases.Resolve(part);
+                var name = afterStyles ? part : Core.MoriatyPathAliases.MoriatyResolve(part);
                 segments.Add(new PathSegment(name, null));
                 prevSegName = name;
             }

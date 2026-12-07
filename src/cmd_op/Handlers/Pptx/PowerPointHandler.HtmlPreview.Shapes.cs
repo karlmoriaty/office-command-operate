@@ -1,4 +1,4 @@
-// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
+﻿// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text;
@@ -2844,14 +2844,14 @@ public partial class PowerPointHandler
         sb.AppendLine($@"    <script type=""module""{Core.PreviewCsp.NonceAttr}>
     let THREE, GLTFLoader;
     try {{
-      // Resolved via the CDN importmap (CONSISTENCY(katex-mirror), see Core/ThreeAssets)
+      // Resolved via the CDN importmap (CONSISTENCY(katex-mirror), see Core/MoriatyThreeAssets)
       THREE = await import('three');
       ({{ GLTFLoader }} = await import('three/addons/loaders/GLTFLoader.js'));
     }} catch(e) {{
       try {{
         // Mirror unreachable — CDN /+esm bypasses the importmap (absolute rewritten imports)
-        THREE = await import('{Core.ThreeAssets.CdnEsmThreeUrl}');
-        ({{ GLTFLoader }} = await import('{Core.ThreeAssets.CdnEsmGltfLoaderUrl}'));
+        THREE = await import('{Core.MoriatyThreeAssets.CdnEsmThreeUrl}');
+        ({{ GLTFLoader }} = await import('{Core.MoriatyThreeAssets.CdnEsmGltfLoaderUrl}'));
       }} catch(e2) {{
         // Three.js unavailable (offline) — show fallback image
         const c = document.getElementById('{canvasId}');

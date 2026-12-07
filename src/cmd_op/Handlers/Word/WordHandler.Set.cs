@@ -1,4 +1,4 @@
-// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
+﻿// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
 // SPDX-License-Identifier: Apache-2.0
 
 using DocumentFormat.OpenXml;
@@ -1217,13 +1217,13 @@ public partial class WordHandler
                 // BOTH sides so the element never mixes spellings (a lone
                 // w:end="0" left behind is not a conflict, but the next tool to
                 // touch it may make it one).
-                WordIndentAliases.Normalize(indentL);
+                MoriatyWordIndentAliases.MoriatyNormalize(indentL);
                 return true;
             case "rightindent" or "indentright":
                 var indentR = pProps.Indentation ?? (pProps.Indentation = new Indentation());
                 // BUG-DUMP-NEGIND: signed.
                 indentR.Right = SpacingConverter.ParseWordSpacingSigned(value).ToString();
-                WordIndentAliases.Normalize(indentR); // BUG-IND-ALIAS (#367)
+                MoriatyWordIndentAliases.MoriatyNormalize(indentR); // BUG-IND-ALIAS (#367)
                 return true;
             case "hangingindent" or "hanging":
                 var indentH = pProps.Indentation ?? (pProps.Indentation = new Indentation());

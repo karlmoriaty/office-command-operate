@@ -1,4 +1,4 @@
-// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
+﻿// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.RegularExpressions;
@@ -1539,7 +1539,7 @@ public partial class PowerPointHandler
         var trailing = Regex.Match(selector, @"(\w+)\[\d+\]\s*$");
         if (trailing.Success && trailing.Groups[1].Value.Equals("slide", StringComparison.OrdinalIgnoreCase))
             return results;
-        return Core.SelectorPositionalIndex.TakeNth(selector, results);
+        return Core.MoriatySelectorPositionalIndex.MoriatyTakeNth(selector, results);
     }
 
     private List<DocumentNode> QueryDispatch(string selector)

@@ -1,4 +1,4 @@
-// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
+﻿// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
 // SPDX-License-Identifier: Apache-2.0
 
 namespace CmdOp.Core;
@@ -16,9 +16,9 @@ namespace CmdOp.Core;
 /// two different things. For those we refuse silent mapping and return a
 /// precise hint telling the user to pick one explicitly.
 /// </summary>
-internal static class CellPropHints
+internal static class MoriatyCellPropHints
 {
-    private static readonly Dictionary<string, string> AmbiguousKeys = new(StringComparer.OrdinalIgnoreCase)
+    private static readonly Dictionary<string, string> karlAmbiguousKeys = new(StringComparer.OrdinalIgnoreCase)
     {
         // `color` in PPT/Word run context means text color, but in Excel cells
         // the user might intuitively expect background color. Force them to
@@ -35,11 +35,11 @@ internal static class CellPropHints
     /// hint telling the user to pick an unambiguous alternative. Returns null
     /// otherwise.
     /// </summary>
-    public static string? TryGetHint(string key)
+    public static string? MoriatyTryGetHint(string key)
     {
-        if (!AmbiguousKeys.TryGetValue(key, out var hint))
+        if (!karlAmbiguousKeys.TryGetValue(key, out var karlHint))
             return null;
 
-        return $"{key} ({hint})";
+        return $"{key} ({karlHint})";
     }
 }

@@ -1,4 +1,4 @@
-// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
+﻿// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
 // SPDX-License-Identifier: Apache-2.0
 
 using System.IO.Compression;
@@ -60,7 +60,7 @@ internal static class RawXmlHelper
         // in the part, and a later `set` then produced a mixed element. Fold the
         // aliases straight back so the part keeps the spelling it arrived with.
         foreach (var ind in rootElement.Descendants<DocumentFormat.OpenXml.Wordprocessing.Indentation>())
-            WordIndentAliases.Normalize(ind);
+            MoriatyWordIndentAliases.MoriatyNormalize(ind);
         // The InnerXml setter restores inner content but does NOT touch root
         // attributes — so non-xmlns attrs like `mc:Ignorable` carried by the
         // replacement root would be silently lost on round-trip. Copy them

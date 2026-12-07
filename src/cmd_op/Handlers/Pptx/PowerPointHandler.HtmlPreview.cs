@@ -1,4 +1,4 @@
-// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
+﻿// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text;
@@ -123,8 +123,8 @@ public partial class PowerPointHandler
         }
         // Three.js for 3D model rendering (graceful degradation: shows placeholder when offline).
         // CONSISTENCY(katex-mirror): CDN importmap; the retry lives at the
-        // dynamic import() site in HtmlPreview.Shapes.cs — see Core/ThreeAssets.
-        sb.AppendLine($"<script type=\"importmap\"{Core.PreviewCsp.NonceAttr}>{Core.ThreeAssets.ImportMapJson}</script>");
+        // dynamic import() site in HtmlPreview.Shapes.cs — see Core/MoriatyThreeAssets.
+        sb.AppendLine($"<script type=\"importmap\"{Core.PreviewCsp.NonceAttr}>{Core.MoriatyThreeAssets.ImportMapJson}</script>");
         sb.AppendLine("<style>");
         sb.AppendLine(GenerateCss(slideWidthPt, slideHeightPt));
         sb.AppendLine("</style>");

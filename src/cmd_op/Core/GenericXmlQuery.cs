@@ -1,4 +1,4 @@
-// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
+﻿// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.RegularExpressions;
@@ -249,7 +249,7 @@ internal static class GenericXmlQuery
                 var closingIdx = part.IndexOf(']', bracketIdx + 1);
                 if (closingIdx < 0)
                     throw new ArgumentException($"Malformed path segment '{part}'. Bracket '[' is not closed. Expected format: name[index] or name[@attr=value].");
-                var name = PathAliases.Resolve(part[..bracketIdx]);
+                var name = MoriatyPathAliases.MoriatyResolve(part[..bracketIdx]);
                 var indexStr = part[(bracketIdx + 1)..^1];
                 if (!int.TryParse(indexStr, out var idx))
                     // A predicate in the index slot (row[Score>0], row[not(V)])
@@ -265,7 +265,7 @@ internal static class GenericXmlQuery
             }
             else
             {
-                segments.Add((PathAliases.Resolve(part), null));
+                segments.Add((MoriatyPathAliases.MoriatyResolve(part), null));
             }
         }
         return segments;

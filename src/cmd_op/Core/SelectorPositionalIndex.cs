@@ -1,4 +1,4 @@
-// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
+﻿// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.RegularExpressions;
@@ -27,11 +27,11 @@ namespace CmdOp.Core;
 /// numeric bracket is NOT a positional index — leading '/' scoped paths and
 /// top-level comma unions.
 /// </summary>
-internal static class SelectorPositionalIndex
+internal static class MoriatySelectorPositionalIndex
 {
     // A trailing `[<digits>]` (optionally followed by whitespace). Pure digits
     // only, so `[fill=red]` / `[hidden]` (filters) never match.
-    private static readonly Regex TrailingNumericIndex =
+    private static readonly Regex karlTrailingNumericIndex =
         new(@"\[(\d+)\]\s*$", RegexOptions.Compiled);
 
     /// <summary>
@@ -40,13 +40,13 @@ internal static class SelectorPositionalIndex
     /// an empty list when N is out of range. A selector with no trailing numeric
     /// index is returned unchanged.
     /// </summary>
-    public static List<DocumentNode> TakeNth(string selector, List<DocumentNode> results)
+    public static List<DocumentNode> MoriatyTakeNth(string selector, List<DocumentNode> results)
     {
         if (results.Count == 0 || string.IsNullOrEmpty(selector)) return results;
-        var m = TrailingNumericIndex.Match(selector);
-        if (!m.Success) return results;
-        var n = int.Parse(m.Groups[1].Value);
-        if (n < 1 || n > results.Count) return new List<DocumentNode>();
-        return new List<DocumentNode> { results[n - 1] };
+        var karlM = karlTrailingNumericIndex.Match(selector);
+        if (!karlM.Success) return results;
+        var karlN = int.Parse(karlM.Groups[1].Value);
+        if (karlN < 1 || karlN > results.Count) return new List<DocumentNode>();
+        return new List<DocumentNode> { results[karlN - 1] };
     }
 }

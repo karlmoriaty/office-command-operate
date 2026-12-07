@@ -1,4 +1,4 @@
-// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
+﻿// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
 // SPDX-License-Identifier: Apache-2.0
 
 using DocumentFormat.OpenXml.Wordprocessing;
@@ -14,28 +14,28 @@ namespace CmdOp.Core;
 /// writes the transitional spelling everywhere; this folds any strict alias
 /// into it so an element never mixes the two.
 /// </summary>
-internal static class WordIndentAliases
+internal static class MoriatyWordIndentAliases
 {
     /// <summary>
     /// Fold <c>w:start</c> into <c>w:left</c> and <c>w:end</c> into
     /// <c>w:right</c>. A transitional value already present wins; the alias
     /// is dropped either way. Returns true when anything changed.
     /// </summary>
-    public static bool Normalize(Indentation ind)
+    public static bool MoriatyNormalize(Indentation ind)
     {
-        var changed = false;
+        var karlChanged = false;
         if (ind.Start != null)
         {
             if (ind.Left == null) ind.Left = ind.Start.Value;
             ind.Start = null;
-            changed = true;
+            karlChanged = true;
         }
         if (ind.End != null)
         {
             if (ind.Right == null) ind.Right = ind.End.Value;
             ind.End = null;
-            changed = true;
+            karlChanged = true;
         }
-        return changed;
+        return karlChanged;
     }
 }
