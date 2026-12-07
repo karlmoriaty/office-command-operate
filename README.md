@@ -16,9 +16,9 @@
 <p align="center"><b>English</b> · <a href="README_de.md">Deutsch</a> · <a href="README_fr.md">Français</a> · <a href="README_zh.md">中文</a> · <a href="README_ja.md">日本語</a> · <a href="README_ko.md">한국어</a></p>
 
 <p align="center"><sub>
+<a href="#showcase">Showcase</a> ·
 <a href="#quick-start">Quick start</a> ·
 <a href="#the-loop">The loop</a> ·
-<a href="#showcase">Showcase</a> ·
 <a href="#what-makes-it-different">Why it's different</a> ·
 <a href="#core-capabilities">Capabilities</a> ·
 <a href="#for-ai-agents">AI agents</a> ·
@@ -63,6 +63,37 @@ cmd_op gives any AI agent full control of `.docx`, `.xlsx`, and `.pptx` — from
 </tr>
 </table>
 
+---
+
+<a name="showcase"></a>
+
+<h2 align="center">Showcase</h2>
+
+<p align="center">Every document below was created entirely by AI agents through cmd_op —<br/>
+no templates, no manual editing.</p>
+
+<p align="center"><b>Word</b></p>
+
+<table>
+<tr>
+<td width="33%"><img src="assets/showcase/word1.gif" alt="cmd_op academic paper (Word)"></td>
+<td width="33%"><img src="assets/showcase/word2.gif" alt="cmd_op project proposal (Word)"></td>
+<td width="33%"><img src="assets/showcase/word3.gif" alt="cmd_op annual report (Word)"></td>
+</tr>
+</table>
+
+<p align="center"><b>Excel</b></p>
+
+<table>
+<tr>
+<td width="33%"><img src="assets/showcase/excel1.gif" alt="cmd_op budget tracker (Excel)"></td>
+<td width="33%"><img src="assets/showcase/excel2.gif" alt="cmd_op gradebook (Excel)"></td>
+<td width="33%"><img src="assets/showcase/excel3.gif" alt="cmd_op sales dashboard (Excel)"></td>
+</tr>
+</table>
+
+---
+
 ## Quick start
 
 <p><sub>Zero to a live document in under a minute.</sub></p>
@@ -103,56 +134,6 @@ That's the whole loop. Every `add`, `set`, or `remove` refreshes the preview in 
 </p>
 
 Every other Office library hands the agent a blind API. cmd_op gives it eyes: `view html`, `view screenshot`, and `watch` render the real layout, so mistakes get caught by the agent itself — in CI, in Docker, on a server with no display.
-
-
-<a name="showcase"></a>
-
-<h2 align="center">Showcase</h2>
-
-<p align="center">Every document below was created entirely by AI agents through cmd_op —<br/>
-no templates, no manual editing.</p>
-
-<p align="center"><b>PowerPoint</b></p>
-
-<table>
-<tr>
-<td width="33%"><img src="assets/designwhatmovesyou.gif" alt="cmd_op design presentation (PowerPoint)"></td>
-<td width="33%"><img src="assets/horizon.gif" alt="cmd_op business presentation (PowerPoint)"></td>
-<td width="33%"><img src="assets/efforless.gif" alt="cmd_op tech presentation (PowerPoint)"></td>
-</tr>
-<tr>
-<td width="33%"><img src="assets/blackhole.gif" alt="cmd_op space presentation (PowerPoint)"></td>
-<td width="33%"><img src="assets/first-ppt-gaming.gif" alt="cmd_op gaming presentation (PowerPoint)"></td>
-<td width="33%"><img src="assets/shiba.gif" alt="cmd_op creative presentation (PowerPoint)"></td>
-</tr>
-</table>
-
-<details>
-<summary><strong>More examples — Word documents and Excel spreadsheets</strong></summary>
-
-<br/>
-
-<p align="center"><strong>Word</strong></p>
-
-<table>
-<tr>
-<td width="33%"><img src="assets/showcase/word1.gif" alt="cmd_op academic paper (Word)"></td>
-<td width="33%"><img src="assets/showcase/word2.gif" alt="cmd_op project proposal (Word)"></td>
-<td width="33%"><img src="assets/showcase/word3.gif" alt="cmd_op annual report (Word)"></td>
-</tr>
-</table>
-
-<p align="center"><strong>Excel</strong></p>
-
-<table>
-<tr>
-<td width="33%"><img src="assets/showcase/excel1.gif" alt="cmd_op budget tracker (Excel)"></td>
-<td width="33%"><img src="assets/showcase/excel2.gif" alt="cmd_op gradebook (Excel)"></td>
-<td width="33%"><img src="assets/showcase/excel3.gif" alt="cmd_op sales dashboard (Excel)"></td>
-</tr>
-</table>
-
-</details>
 
 ---
 
