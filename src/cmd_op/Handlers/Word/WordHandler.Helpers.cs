@@ -22,8 +22,8 @@ public partial class WordHandler
     // CONSISTENCY(bcp47-validation): shape regex moved to Core/Bcp47LanguageTag.cs
     // so docx and pptx use the same validator. Wrappers kept for readability
     // of the call sites below.
-    private const int LangBcp47MaxLength = CmdOp.Core.Bcp47LanguageTag.MaxLength;
-    private static bool LangBcp47IsValid(string value) => CmdOp.Core.Bcp47LanguageTag.IsValid(value);
+    private const int LangBcp47MaxLength = CmdOp.Core.MoriatyBcp47LanguageTag.MaxLength;
+    private static bool LangBcp47IsValid(string value) => CmdOp.Core.MoriatyBcp47LanguageTag.MoriatyIsValid(value);
 
     /// <summary>
     /// Resolve the OpenXmlPart that owns a given element. Returns the

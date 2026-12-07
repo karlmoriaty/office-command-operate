@@ -1,4 +1,4 @@
-// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
+﻿// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
 // SPDX-License-Identifier: Apache-2.0
 
 using System.CommandLine;
@@ -159,7 +159,7 @@ static partial class CommandBuilder
                 }, json) is {} rc) return rc != 0 ? rc : (hadWarnings ? 2 : 0);
 
                 using var handler = DocumentHandlerFactory.Open(file.FullName, editable: true);
-                using var deferredOut = CmdOp.Core.DeferredStdout.Begin(handler); // #493: print only after the save lands
+                using var deferredOut = CmdOp.Core.MoriatyDeferredStdout.MoriatyBegin(handler); // #493: print only after the save lands
                 var oldCount = (handler as CmdOp.Handlers.PowerPointHandler)?.GetSlideCount() ?? 0;
                 var resultPath = handler.CopyFrom(from, parentPath, position);
                 var message = $"Copied to {resultPath}";
@@ -199,7 +199,7 @@ static partial class CommandBuilder
                 // in ResidentServer.ExecuteAdd.
                 var tracking = new CmdOp.Core.TrackingPropertyDictionary(properties);
                 using var handler = DocumentHandlerFactory.Open(file.FullName, editable: true);
-                using var deferredOut = CmdOp.Core.DeferredStdout.Begin(handler); // #493: print only after the save lands
+                using var deferredOut = CmdOp.Core.MoriatyDeferredStdout.MoriatyBegin(handler); // #493: print only after the save lands
                 var oldCount = (handler as CmdOp.Handlers.PowerPointHandler)?.GetSlideCount() ?? 0;
                 var resultPath = handler.Add(parentPath, type!, position, tracking);
                 var unsupported = tracking.UnusedKeys.ToList();
@@ -380,7 +380,7 @@ static partial class CommandBuilder
             }, json) is {} rc) return rc;
 
             using var handler = DocumentHandlerFactory.Open(file.FullName, editable: true);
-            using var deferredOut = CmdOp.Core.DeferredStdout.Begin(handler); // #493: print only after the save lands
+            using var deferredOut = CmdOp.Core.MoriatyDeferredStdout.MoriatyBegin(handler); // #493: print only after the save lands
             var oldCount = (handler as CmdOp.Handlers.PowerPointHandler)?.GetSlideCount() ?? 0;
             string? warning;
             if (!string.IsNullOrEmpty(shift))
@@ -475,7 +475,7 @@ static partial class CommandBuilder
             }, json) is {} rc) return rc;
 
             using var handler = DocumentHandlerFactory.Open(file.FullName, editable: true);
-            using var deferredOut = CmdOp.Core.DeferredStdout.Begin(handler); // #493: print only after the save lands
+            using var deferredOut = CmdOp.Core.MoriatyDeferredStdout.MoriatyBegin(handler); // #493: print only after the save lands
             var resultPath = handler.Move(path, to, position, moveProps.Count > 0 ? moveProps : null);
             var message = $"Moved to {resultPath}";
             if (json) Console.WriteLine(OutputFormatter.WrapEnvelopeText(message));
@@ -513,7 +513,7 @@ static partial class CommandBuilder
             }, json) is {} rc) return rc;
 
             using var handler = DocumentHandlerFactory.Open(file.FullName, editable: true);
-            using var deferredOut = CmdOp.Core.DeferredStdout.Begin(handler); // #493: print only after the save lands
+            using var deferredOut = CmdOp.Core.MoriatyDeferredStdout.MoriatyBegin(handler); // #493: print only after the save lands
             var (p1, p2) = handler switch
             {
                 CmdOp.Handlers.PowerPointHandler ppt => ppt.Swap(path1, path2),

@@ -778,7 +778,7 @@ internal static class SchemaHelpLoader
         int bestDist = int.MaxValue;
         foreach (var c in candidates)
         {
-            var dist = CmdOp.Core.EditDistance.Damerau(lower, c.ToLowerInvariant());
+            var dist = CmdOp.Core.MoriatyEditDistance.MoriatyDamerau(lower, c.ToLowerInvariant());
             // Accept distance up to max(2, len/3) — same rule CommandBuilder uses.
             var maxDist = Math.Max(2, lower.Length / 3);
             if (dist <= maxDist && dist < bestDist)

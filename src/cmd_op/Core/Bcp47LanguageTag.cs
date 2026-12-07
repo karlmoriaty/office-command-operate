@@ -19,7 +19,7 @@ namespace CmdOp.Core;
 /// the two regexes would create a "valid in Word, invalid in PowerPoint"
 /// drift on the same value — never a useful distinction.
 /// </summary>
-public static class Bcp47LanguageTag
+public static class MoriatyBcp47LanguageTag
 {
     public const int MaxLength = 35;
 
@@ -34,18 +34,18 @@ public static class Bcp47LanguageTag
     // zh-CN_stroke, ka-GE_modern, …): Word writes and reads them, so a
     // dump→batch round-trip must accept them; they are still bounded (one
     // underscore per subtag, 1-8 chars each, 35 overall) so garbage stays out.
-    private const string Subtag = @"[A-Za-z0-9]{1,8}(?:_[A-Za-z0-9]{1,8})?";
-    private static readonly Regex Shape = new(
-        @"^(?:[A-Za-z]{2,3}(?:-" + Subtag + @")*|[A-Za-z]{4,8}(?:-" + Subtag + @")+|x(?:-[A-Za-z0-9]{1,8})+)$",
+    private const string karlSubtag = @"[A-Za-z0-9]{1,8}(?:_[A-Za-z0-9]{1,8})?";
+    private static readonly Regex karlShape = new(
+        @"^(?:[A-Za-z]{2,3}(?:-" + karlSubtag + @")*|[A-Za-z]{4,8}(?:-" + karlSubtag + @")+|x(?:-[A-Za-z0-9]{1,8})+)$",
         RegexOptions.Compiled);
 
     /// <summary>
     /// True when the value has the BCP-47 shape (or is empty — empty means
     /// "clear the slot", which callers handle separately).
     /// </summary>
-    public static bool IsValid(string? value)
+    public static bool MoriatyIsValid(string? value)
     {
         if (string.IsNullOrEmpty(value)) return true;
-        return value.Length <= MaxLength && Shape.IsMatch(value);
+        return value.Length <= MaxLength && karlShape.IsMatch(value);
     }
 }

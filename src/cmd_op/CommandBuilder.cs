@@ -1964,7 +1964,7 @@ static partial class CommandBuilder
         foreach (var prop in KnownProps)
         {
             if (exclude != null && exclude.Contains(prop)) continue;
-            var dist = CmdOp.Core.EditDistance.Damerau(lower, prop.ToLowerInvariant());
+            var dist = CmdOp.Core.MoriatyEditDistance.MoriatyDamerau(lower, prop.ToLowerInvariant());
             if (dist > 0 && dist <= Math.Max(2, rawInput.Length / 3))
             {
                 if (dist < bestDist)

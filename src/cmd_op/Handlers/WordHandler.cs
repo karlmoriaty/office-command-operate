@@ -1,4 +1,4 @@
-// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
+﻿// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
 // SPDX-License-Identifier: Apache-2.0
 
 using DocumentFormat.OpenXml;
@@ -89,7 +89,7 @@ public partial class WordHandler : IDocumentHandler, Rendering.IRenderModelHost
     // Editable sessions open _doc over this in-memory copy of the package so
     // saves swap the file atomically (temp + File.Replace) instead of rewriting
     // it in place. Null for read-only sessions (they never write). See
-    // AtomicWriteBack / CmdOp.Core.AtomicPackageWriter.
+    // AtomicWriteBack / CmdOp.Core.MoriatyAtomicPackageWriter.
     private MemoryStream? _packageStream;
 
     // Whole-part payloads (docProps/core|app|custom.xml) staged by
@@ -2466,11 +2466,11 @@ public partial class WordHandler : IDocumentHandler, Rendering.IRenderModelHost
 
     // Crash-atomic flush of the in-memory package to disk (temp + File.Replace).
     // No-op for read-only sessions (_packageStream == null), which never write.
-    // See CmdOp.Core.AtomicPackageWriter.
+    // See CmdOp.Core.MoriatyAtomicPackageWriter.
     private void AtomicWriteBack(Action<string>? postProcessTemp = null)
     {
         if (_packageStream == null || _backingStream == null) return;
-        CmdOp.Core.AtomicPackageWriter.Flush(
+        CmdOp.Core.MoriatyAtomicPackageWriter.MoriatyFlush(
             _packageStream, _filePath,
             releaseLock: () => { _backingStream!.Dispose(); _backingStream = null; },
             reopenLock: () => { _backingStream = new FileStream(_filePath, FileMode.Open, FileAccess.ReadWrite, FileShare.Read); },
@@ -2487,7 +2487,7 @@ public partial class WordHandler : IDocumentHandler, Rendering.IRenderModelHost
     private static IOException SaveFailed(string path, Exception inner) =>
         new($"Could not save changes to {path}: {inner.Message} The file on disk is unchanged; the edits were not written.", inner);
 
-    // Dispose is idempotent: DeferredStdout disposes the handler to commit the
+    // Dispose is idempotent: MoriatyDeferredStdout disposes the handler to commit the
     // save before a command prints, and the command's `using` disposes it again.
     private bool _disposeDone;
 

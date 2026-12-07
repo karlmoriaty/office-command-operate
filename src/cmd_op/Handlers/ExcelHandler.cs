@@ -1,4 +1,4 @@
-// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
+﻿// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.RegularExpressions;
@@ -518,8 +518,8 @@ public partial class ExcelHandler : IDocumentHandler, Rendering.IRenderModelHost
         // Crash-atomic write-back (temp + File.Replace). The old path truncated
         // the original in place (SetLength(0)) then copied the new bytes over it,
         // so a process death between the two left the original already gone and
-        // only a partial file on disk — unrecoverable. See AtomicPackageWriter.
-        CmdOp.Core.AtomicPackageWriter.Flush(
+        // only a partial file on disk — unrecoverable. See MoriatyAtomicPackageWriter.
+        CmdOp.Core.MoriatyAtomicPackageWriter.MoriatyFlush(
             _filteredPackageStream, _filePath,
             releaseLock: () => { _backingStream!.Dispose(); _backingStream = null; },
             reopenLock: () => { _backingStream = new FileStream(_filePath, FileMode.Open, FileAccess.ReadWrite, FileShare.Read); });

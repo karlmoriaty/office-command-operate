@@ -402,12 +402,12 @@ internal static class AttributeFilter
         {
             var lc = c.ToLowerInvariant();
             if (lc == lower) continue; // identical — nothing to suggest
-            var d = EditDistance.Damerau(lower, lc);
+            var d = MoriatyEditDistance.MoriatyDamerau(lower, lc);
             if (matchKeySegment)
             {
                 int dot = lc.LastIndexOf('.');
                 if (dot >= 0 && dot < lc.Length - 1)
-                    d = Math.Min(d, EditDistance.Damerau(lower, lc[(dot + 1)..]));
+                    d = Math.Min(d, MoriatyEditDistance.MoriatyDamerau(lower, lc[(dot + 1)..]));
             }
             if (d > threshold) continue;
             if (d < bestDist) { bestDist = d; best = c; tie = 1; }

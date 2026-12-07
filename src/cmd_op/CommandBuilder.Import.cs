@@ -1,4 +1,4 @@
-// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
+﻿// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
 // SPDX-License-Identifier: Apache-2.0
 
 using System.CommandLine;
@@ -142,7 +142,7 @@ static partial class CommandBuilder
             // Release any running resident's file lock before direct-open (import bypasses resident)
             ResidentClient.SendClose(file.FullName);
             using var handler = new CmdOp.Handlers.ExcelHandler(file.FullName, editable: true);
-            using var deferredOut = CmdOp.Core.DeferredStdout.Begin(handler); // #493: print only after the save lands
+            using var deferredOut = CmdOp.Core.MoriatyDeferredStdout.MoriatyBegin(handler); // #493: print only after the save lands
             var msg = handler.Import(parentPath, csvContent, delimiter, header, startCell, decimalSeparator);
             if (json)
                 Console.WriteLine(OutputFormatter.WrapEnvelopeText(msg));

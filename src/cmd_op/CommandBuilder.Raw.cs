@@ -1,4 +1,4 @@
-// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
+﻿// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
 // SPDX-License-Identifier: Apache-2.0
 
 using System.CommandLine;
@@ -91,7 +91,7 @@ static partial class CommandBuilder
             }, json) is {} rc) return rc;
 
             using var handler = DocumentHandlerFactory.Open(file.FullName, editable: true);
-            using var deferredOut = CmdOp.Core.DeferredStdout.Begin(handler); // #493: print only after the save lands
+            using var deferredOut = CmdOp.Core.MoriatyDeferredStdout.MoriatyBegin(handler); // #493: print only after the save lands
             var errorsBefore = handler.Validate().Select(e => e.Description).ToHashSet();
             handler.RawSet(partPath, xpath, action, xml);
             var warnings = ReportNewErrorsAsWarnings(handler, errorsBefore);
@@ -140,7 +140,7 @@ static partial class CommandBuilder
             }, json) is {} rc) return rc;
 
             using var handler = DocumentHandlerFactory.Open(file, editable: true);
-            using var deferredOut = CmdOp.Core.DeferredStdout.Begin(handler); // #493: print only after the save lands
+            using var deferredOut = CmdOp.Core.MoriatyDeferredStdout.MoriatyBegin(handler); // #493: print only after the save lands
             var errorsBefore = handler.Validate().Select(e => e.Description).ToHashSet();
             var (relId, partPath) = handler.AddPart(parent, type);
             var warnings = ReportNewErrorsAsWarnings(handler, errorsBefore);

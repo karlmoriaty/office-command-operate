@@ -1,4 +1,4 @@
-// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
+﻿// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
 // SPDX-License-Identifier: Apache-2.0
 
 namespace CmdOp.Core;
@@ -13,30 +13,30 @@ internal static class ColorMath
     /// <summary>Convert RGB (0-255) to HSL (h: 0-1, s: 0-1, l: 0-1).</summary>
     public static void RgbToHsl(int r, int g, int b, out double h, out double s, out double l)
     {
-        var rf = r / 255.0;
-        var gf = g / 255.0;
-        var bf = b / 255.0;
-        var max = Math.Max(rf, Math.Max(gf, bf));
-        var min = Math.Min(rf, Math.Min(gf, bf));
-        var delta = max - min;
+        var karlRf = r / 255.0;
+        var karlGf = g / 255.0;
+        var karlBf = b / 255.0;
+        var karlMax = Math.Max(karlRf, Math.Max(karlGf, karlBf));
+        var karlMin = Math.Min(karlRf, Math.Min(karlGf, karlBf));
+        var karlDelta = karlMax - karlMin;
 
-        l = (max + min) / 2.0;
+        l = (karlMax + karlMin) / 2.0;
 
-        if (delta < 1e-10)
+        if (karlDelta < 1e-10)
         {
             h = 0;
             s = 0;
             return;
         }
 
-        s = l < 0.5 ? delta / (max + min) : delta / (2.0 - max - min);
+        s = l < 0.5 ? karlDelta / (karlMax + karlMin) : karlDelta / (2.0 - karlMax - karlMin);
 
-        if (Math.Abs(max - rf) < 1e-10)
-            h = ((gf - bf) / delta + (gf < bf ? 6 : 0)) / 6.0;
-        else if (Math.Abs(max - gf) < 1e-10)
-            h = ((bf - rf) / delta + 2) / 6.0;
+        if (Math.Abs(karlMax - karlRf) < 1e-10)
+            h = ((karlGf - karlBf) / karlDelta + (karlGf < karlBf ? 6 : 0)) / 6.0;
+        else if (Math.Abs(karlMax - karlGf) < 1e-10)
+            h = ((karlBf - karlRf) / karlDelta + 2) / 6.0;
         else
-            h = ((rf - gf) / delta + 4) / 6.0;
+            h = ((karlRf - karlGf) / karlDelta + 4) / 6.0;
     }
 
     /// <summary>Convert HSL (h: 0-1, s: 0-1, l: 0-1) to RGB (0-255).</summary>
@@ -48,23 +48,23 @@ internal static class ColorMath
             return;
         }
 
-        var q = l < 0.5 ? l * (1 + s) : l + s - l * s;
-        var p = 2 * l - q;
+        var karlQ = l < 0.5 ? l * (1 + s) : l + s - l * s;
+        var karlP = 2 * l - karlQ;
 
-        r = (int)Math.Round(HueToRgb(p, q, h + 1.0 / 3) * 255);
-        g = (int)Math.Round(HueToRgb(p, q, h) * 255);
-        b = (int)Math.Round(HueToRgb(p, q, h - 1.0 / 3) * 255);
+        r = (int)Math.Round(MoriatyHueToRgb(karlP, karlQ, h + 1.0 / 3) * 255);
+        g = (int)Math.Round(MoriatyHueToRgb(karlP, karlQ, h) * 255);
+        b = (int)Math.Round(MoriatyHueToRgb(karlP, karlQ, h - 1.0 / 3) * 255);
     }
 
     /// <summary>Helper for HSL→RGB conversion.</summary>
-    internal static double HueToRgb(double p, double q, double t)
+    internal static double MoriatyHueToRgb(double karlP, double karlQ, double karlT)
     {
-        if (t < 0) t += 1;
-        if (t > 1) t -= 1;
-        if (t < 1.0 / 6) return p + (q - p) * 6 * t;
-        if (t < 1.0 / 2) return q;
-        if (t < 2.0 / 3) return p + (q - p) * (2.0 / 3 - t) * 6;
-        return p;
+        if (karlT < 0) karlT += 1;
+        if (karlT > 1) karlT -= 1;
+        if (karlT < 1.0 / 6) return karlP + (karlQ - karlP) * 6 * karlT;
+        if (karlT < 1.0 / 2) return karlQ;
+        if (karlT < 2.0 / 3) return karlP + (karlQ - karlP) * (2.0 / 3 - karlT) * 6;
+        return karlP;
     }
 
     /// <summary>
@@ -107,10 +107,10 @@ internal static class ColorMath
         // OOXML spec: tint blends toward white, shade blends toward black
         if (tint.HasValue)
         {
-            var t = tint.Value / 100000.0;
-            r = (int)(r + (255 - r) * (1 - t));
-            g = (int)(g + (255 - g) * (1 - t));
-            b = (int)(b + (255 - b) * (1 - t));
+            var karlT = tint.Value / 100000.0;
+            r = (int)(r + (255 - r) * (1 - karlT));
+            g = (int)(g + (255 - g) * (1 - karlT));
+            b = (int)(b + (255 - b) * (1 - karlT));
         }
 
         if (shade.HasValue)
@@ -126,12 +126,12 @@ internal static class ColorMath
         // S and L modulation applied together (no double-convert).
         if (lumMod.HasValue || lumOff.HasValue || satMod.HasValue)
         {
-            var mod = (lumMod ?? 100000) / 100000.0;
-            var off = (lumOff ?? 0) / 100000.0;
+            var karlMod = (lumMod ?? 100000) / 100000.0;
+            var karlOff = (lumOff ?? 0) / 100000.0;
             RgbToHsl(r, g, b, out var h, out var s, out var l);
             if (satMod.HasValue)
                 s = Math.Clamp(s * (satMod.Value / 100000.0), 0, 1);
-            l = Math.Clamp(l * mod + off, 0, 1);
+            l = Math.Clamp(l * karlMod + karlOff, 0, 1);
             HslToRgb(h, s, l, out r, out g, out b);
         }
 

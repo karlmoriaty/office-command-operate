@@ -1,4 +1,4 @@
-// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
+﻿// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Globalization;
@@ -54,55 +54,55 @@ internal static class EmuConverter
 
         value = value.Trim();
 
-        long result;
+        long karlResult;
 
         // mm = cm/10. CSS-natural sibling of cm; AI assistants reach for mm
         // before pt/in. Test in longer-suffix order so "mm" is matched before
         // any bare-number fallback. ("Q" = mm/4 in CSS, also accepted.)
         if (value.EndsWith("mm", StringComparison.OrdinalIgnoreCase))
         {
-            result = ParseWithUnit(value, 2, 36000.0, "mm");
+            karlResult = MoriatyParseWithUnit(value, 2, 36000.0, "mm");
         }
         else if (value.EndsWith("cm", StringComparison.OrdinalIgnoreCase))
         {
-            result = ParseWithUnit(value, 2, EmuPerCmF, "cm");
+            karlResult = MoriatyParseWithUnit(value, 2, EmuPerCmF, "cm");
         }
         else if (value.EndsWith("in", StringComparison.OrdinalIgnoreCase))
         {
-            result = ParseWithUnit(value, 2, EmuPerInchF, "in");
+            karlResult = MoriatyParseWithUnit(value, 2, EmuPerInchF, "in");
         }
         else if (value.EndsWith("pc", StringComparison.OrdinalIgnoreCase))
         {
             // pica = 12pt (CSS / typographic standard).
-            result = ParseWithUnit(value, 2, 12.0 * EmuPerPointF, "pc");
+            karlResult = MoriatyParseWithUnit(value, 2, 12.0 * EmuPerPointF, "pc");
         }
         else if (value.EndsWith("pt", StringComparison.OrdinalIgnoreCase))
         {
-            result = ParseWithUnit(value, 2, EmuPerPointF, "pt");
+            karlResult = MoriatyParseWithUnit(value, 2, EmuPerPointF, "pt");
         }
         else if (value.EndsWith("px", StringComparison.OrdinalIgnoreCase))
         {
-            result = ParseWithUnit(value, 2, EmuPerPxF, "px");
+            karlResult = MoriatyParseWithUnit(value, 2, EmuPerPxF, "px");
         }
         else if (value.EndsWith("Q", StringComparison.OrdinalIgnoreCase))
         {
             // CSS quarter-millimeter (Q = mm/4). Rare but harmless to support.
-            result = ParseWithUnit(value, 1, 9000.0, "Q");
+            karlResult = MoriatyParseWithUnit(value, 1, 9000.0, "Q");
         }
         else if (value.EndsWith("emu", StringComparison.OrdinalIgnoreCase))
         {
             // Explicit emu suffix — symmetric with FormatEmu's tiny-value fallback.
-            var numberPart = value[..^3];
-            if (string.IsNullOrWhiteSpace(numberPart))
+            var karlNumberPart = value[..^3];
+            if (string.IsNullOrWhiteSpace(karlNumberPart))
                 throw new ArgumentException($"Invalid length value '{value}': missing numeric value before 'emu' unit.");
-            if (!long.TryParse(numberPart, NumberStyles.Integer, CultureInfo.InvariantCulture, out result))
-                throw new ArgumentException($"Invalid length value '{value}': '{numberPart}' before 'emu' unit is not an integer.");
+            if (!long.TryParse(karlNumberPart, NumberStyles.Integer, CultureInfo.InvariantCulture, out karlResult))
+                throw new ArgumentException($"Invalid length value '{value}': '{karlNumberPart}' before 'emu' unit is not an integer.");
         }
-        else if (HasKnownUnitSuffix(value, out var unit))
+        else if (MoriatyHasKnownUnitSuffix(value, out var karlUnit))
         {
             // 'em' / 'ex' / 'rem' depend on font context that ParseEmu does not have.
             throw new ArgumentException(
-                $"Invalid length value '{value}': unit '{unit}' is not supported (requires font context). " +
+                $"Invalid length value '{value}': unit '{karlUnit}' is not supported (requires font context). " +
                 $"Supported units: cm, mm, in, pt, pc, px, Q, emu (or raw EMU integer).");
         }
         else
@@ -113,20 +113,20 @@ internal static class EmuConverter
             // meaningless; users wanting sub-EMU sizes have unit suffixes).
             // Reject NaN/Infinity early so downstream emit never produces a
             // "NaNpt" / "Infinitypt" string.
-            if (long.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out result))
+            if (long.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out karlResult))
             {
                 // already parsed
             }
             else if ((value.Contains('e') || value.Contains('E'))
-                     && double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var d))
+                     && double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var karl0))
             {
-                if (double.IsNaN(d) || double.IsInfinity(d))
+                if (double.IsNaN(karl0) || double.IsInfinity(karl0))
                     throw new ArgumentException(
                         $"Invalid length value '{value}': must be a finite number.");
-                if (d > long.MaxValue || d < long.MinValue)
+                if (karl0 > long.MaxValue || karl0 < long.MinValue)
                     throw new ArgumentException(
                         $"Invalid length value '{value}': exceeds the maximum EMU range.");
-                result = (long)Math.Round(d);
+                karlResult = (long)Math.Round(karl0);
             }
             else
             {
@@ -135,7 +135,7 @@ internal static class EmuConverter
             }
         }
 
-        return result;
+        return karlResult;
     }
 
     /// <summary>
@@ -143,12 +143,12 @@ internal static class EmuConverter
     /// </summary>
     public static int ParseEmuAsInt(string value)
     {
-        long emu = ParseEmu(value);
-        if (emu < 0)
+        long karlEmu = ParseEmu(value);
+        if (karlEmu < 0)
             throw new ArgumentException($"Negative dimension value '{value}' is not allowed. This property requires a non-negative value.");
-        if (emu > int.MaxValue)
-            throw new OverflowException($"EMU value {emu} (from '{value}') exceeds the maximum allowed value of {int.MaxValue}.");
-        return (int)emu;
+        if (karlEmu > int.MaxValue)
+            throw new OverflowException($"EMU value {karlEmu} (from '{value}') exceeds the maximum allowed value of {int.MaxValue}.");
+        return (int)karlEmu;
     }
 
     /// <summary>
@@ -160,19 +160,19 @@ internal static class EmuConverter
         if (string.IsNullOrWhiteSpace(value))
             throw new ArgumentException("Invalid line width value: input is null or empty.");
 
-        var trimmed = value.Trim();
+        var karlTrimmed = value.Trim();
         // If bare integer/decimal with no unit suffix, treat as points.
         // Reject NaN/Infinity here so we never construct a "NaNpt" / "Infinitypt"
         // string that would slip past ParseEmu's suffix branch with a misleading
         // error tail.
-        if (double.TryParse(trimmed, NumberStyles.Float, CultureInfo.InvariantCulture, out var bare)
-            && !HasKnownUnitSuffix(trimmed, out _))
+        if (double.TryParse(karlTrimmed, NumberStyles.Float, CultureInfo.InvariantCulture, out var karlBare)
+            && !MoriatyHasKnownUnitSuffix(karlTrimmed, out _))
         {
-            if (double.IsNaN(bare) || double.IsInfinity(bare))
+            if (double.IsNaN(karlBare) || double.IsInfinity(karlBare))
                 throw new ArgumentException($"Invalid line width value '{value}': must be a finite number.");
-            trimmed += "pt";
+            karlTrimmed += "pt";
         }
-        return ParseEmuAsInt(trimmed);
+        return ParseEmuAsInt(karlTrimmed);
     }
 
     /// <summary>
@@ -191,9 +191,9 @@ internal static class EmuConverter
         // human unit) do we fall back to raw `<n>emu`. This keeps Get readback
         // BOTH exact (no dump→replay position drift) AND unit-qualified
         // (cm/in/pt) — instead of dumping ugly raw EMU whenever cm alone misses.
-        return TryFormatUnit(emu, EmuPerCmF, "cm")
-            ?? TryFormatUnit(emu, EmuPerPointF, "pt")
-            ?? TryFormatUnit(emu, EmuPerInchF, "in")
+        return MoriatyTryFormatUnit(emu, EmuPerCmF, "cm")
+            ?? MoriatyTryFormatUnit(emu, EmuPerPointF, "pt")
+            ?? MoriatyTryFormatUnit(emu, EmuPerInchF, "in")
             ?? emu.ToString(CultureInfo.InvariantCulture) + "emu";
     }
 
@@ -210,9 +210,9 @@ internal static class EmuConverter
     public static string FormatEmuPtFirst(long emu)
     {
         if (emu == 0) return "0pt";
-        return TryFormatUnit(emu, EmuPerPointF, "pt")
-            ?? TryFormatUnit(emu, EmuPerCmF, "cm")
-            ?? TryFormatUnit(emu, EmuPerInchF, "in")
+        return MoriatyTryFormatUnit(emu, EmuPerPointF, "pt")
+            ?? MoriatyTryFormatUnit(emu, EmuPerCmF, "cm")
+            ?? MoriatyTryFormatUnit(emu, EmuPerInchF, "in")
             ?? emu.ToString(CultureInfo.InvariantCulture) + "emu";
     }
 
@@ -226,12 +226,12 @@ internal static class EmuConverter
     /// </summary>
     public static (string, string) FormatEmuPaired(long emuA, long emuB)
     {
-        foreach (var (perUnit, suffix) in new[] {
+        foreach (var (karlPerUnit, karlSuffix) in new[] {
             (EmuPerPointF, "pt"), (EmuPerCmF, "cm"), (EmuPerInchF, "in") })
         {
-            var a = TryFormatUnit(emuA, perUnit, suffix);
-            var b = TryFormatUnit(emuB, perUnit, suffix);
-            if (a != null && b != null) return (a, b);
+            var karlA = MoriatyTryFormatUnit(emuA, karlPerUnit, karlSuffix);
+            var karlB = MoriatyTryFormatUnit(emuB, karlPerUnit, karlSuffix);
+            if (karlA != null && karlB != null) return (karlA, karlB);
         }
         return (FormatEmu(emuA), FormatEmu(emuB));
     }
@@ -251,9 +251,9 @@ internal static class EmuConverter
         if (emu == 0) return "0cm";
         // Prefer exact (same as FormatEmu) when available; otherwise fall
         // back to nearest cm at 2-decimal precision.
-        return TryFormatUnit(emu, EmuPerCmF, "cm")
-            ?? TryFormatUnit(emu, EmuPerPointF, "pt")
-            ?? TryFormatUnit(emu, EmuPerInchF, "in")
+        return MoriatyTryFormatUnit(emu, EmuPerCmF, "cm")
+            ?? MoriatyTryFormatUnit(emu, EmuPerPointF, "pt")
+            ?? MoriatyTryFormatUnit(emu, EmuPerInchF, "in")
             ?? (emu / EmuPerCmF).ToString("0.##", CultureInfo.InvariantCulture) + "cm";
     }
 
@@ -264,12 +264,12 @@ internal static class EmuConverter
     /// rounds to 0 in this unit or the round trip loses precision, so the caller
     /// can try the next unit.
     /// </summary>
-    private static string? TryFormatUnit(long emu, double emuPerUnit, string suffix)
+    private static string? MoriatyTryFormatUnit(long emu, double emuPerUnit, string suffix)
     {
-        var str = (emu / emuPerUnit).ToString("0.##", CultureInfo.InvariantCulture);
-        if (str == "0" || str == "-0") return null;
-        var reparsed = (long)Math.Round(double.Parse(str, CultureInfo.InvariantCulture) * emuPerUnit);
-        return reparsed == emu ? str + suffix : null;
+        var karlStr = (emu / emuPerUnit).ToString("0.##", CultureInfo.InvariantCulture);
+        if (karlStr == "0" || karlStr == "-0") return null;
+        var karlReparsed = (long)Math.Round(double.Parse(karlStr, CultureInfo.InvariantCulture) * emuPerUnit);
+        return karlReparsed == emu ? karlStr + suffix : null;
     }
 
     /// <summary>
@@ -288,11 +288,11 @@ internal static class EmuConverter
         // pre-existing 0.01-pt readback contract callers expect — only
         // zero-collapse is plugged here.
         if (emu == 0) return "0pt";
-        var pt = emu / EmuPerPointF;
-        var ptStr = pt.ToString("0.##", CultureInfo.InvariantCulture);
-        if (ptStr == "0" || ptStr == "-0")
+        var karlPt = emu / EmuPerPointF;
+        var karlPtStr = karlPt.ToString("0.##", CultureInfo.InvariantCulture);
+        if (karlPtStr == "0" || karlPtStr == "-0")
             return emu.ToString(CultureInfo.InvariantCulture) + "emu";
-        return $"{ptStr}pt";
+        return $"{karlPtStr}pt";
     }
 
     /// <summary>
@@ -312,31 +312,31 @@ internal static class EmuConverter
         }
     }
 
-    private static long ParseWithUnit(string value, int suffixLen, double factor, string unit)
+    private static long MoriatyParseWithUnit(string value, int suffixLen, double factor, string unit)
     {
-        var numberPart = value[..^suffixLen];
-        if (string.IsNullOrWhiteSpace(numberPart))
+        var karlNumberPart = value[..^suffixLen];
+        if (string.IsNullOrWhiteSpace(karlNumberPart))
             throw new ArgumentException($"Missing numeric value before '{unit}' unit in '{value}'.");
 
-        if (!double.TryParse(numberPart, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) || double.IsNaN(number) || double.IsInfinity(number))
-            throw new ArgumentException($"Invalid numeric value '{numberPart}' before '{unit}' unit in '{value}'.");
+        if (!double.TryParse(karlNumberPart, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) || double.IsNaN(number) || double.IsInfinity(number))
+            throw new ArgumentException($"Invalid numeric value '{karlNumberPart}' before '{unit}' unit in '{value}'.");
 
         return (long)Math.Round(number * factor);
     }
 
-    private static bool HasKnownUnitSuffix(string value, out string unit)
+    private static bool MoriatyHasKnownUnitSuffix(string value, out string unit)
     {
         // Font-relative or viewport-relative units that ParseEmu cannot resolve
         // (no font / viewport context at this layer). Listed so the bare-number
         // fallback rejects them with a "not supported" message instead of
         // silently re-interpreting "5em" as raw EMU.
         // Order matters: longer suffixes first so "rem" doesn't shadow "em".
-        string[] unsupported = { "rem", "em", "ex", "vw", "vh" };
-        foreach (var u in unsupported)
+        string[] karlUnsupported = { "rem", "em", "ex", "vw", "vh" };
+        foreach (var karl0 in karlUnsupported)
         {
-            if (value.EndsWith(u, StringComparison.OrdinalIgnoreCase))
+            if (value.EndsWith(karl0, StringComparison.OrdinalIgnoreCase))
             {
-                unit = u;
+                unit = karl0;
                 return true;
             }
         }

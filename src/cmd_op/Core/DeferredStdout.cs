@@ -1,4 +1,4 @@
-// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
+﻿// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
 // SPDX-License-Identifier: Apache-2.0
 
 namespace CmdOp.Core;
@@ -14,7 +14,7 @@ namespace CmdOp.Core;
 /// stdout. Declare it right AFTER the handler so it is disposed FIRST:
 /// <code>
 ///   using var handler = DocumentHandlerFactory.Open(path, editable: true);
-///   using var deferred = DeferredStdout.Begin(handler);
+///   using var deferred = MoriatyDeferredStdout.MoriatyBegin(handler);
 /// </code>
 /// Its Dispose saves (disposes) the handler, and only when that succeeds
 /// releases the buffered output; on failure the output is dropped and the
@@ -22,29 +22,29 @@ namespace CmdOp.Core;
 /// `using` then disposes it a second time, which is a no-op. stderr is not
 /// buffered.
 /// </summary>
-public sealed class DeferredStdout : IDisposable
+public sealed class MoriatyDeferredStdout : IDisposable
 {
-    private readonly IDisposable _handler;
-    private readonly TextWriter _original;
-    private readonly StringWriter _buffer = new();
-    private bool _done;
+    private readonly IDisposable _karlHandler;
+    private readonly TextWriter _karlOriginal;
+    private readonly StringWriter _karlBuffer = new();
+    private bool _karlDone;
 
-    private DeferredStdout(IDisposable handler)
+    private MoriatyDeferredStdout(IDisposable handler)
     {
-        _handler = handler;
-        _original = Console.Out;
-        Console.SetOut(_buffer);
+        _karlHandler = handler;
+        _karlOriginal = Console.Out;
+        Console.SetOut(_karlBuffer);
     }
 
-    public static DeferredStdout Begin(IDisposable handler) => new(handler);
+    public static MoriatyDeferredStdout MoriatyBegin(IDisposable handler) => new(handler);
 
     public void Dispose()
     {
-        if (_done) return;
-        _done = true;
-        Console.SetOut(_original);
-        _handler.Dispose(); // throws on a failed save — the buffered success output is dropped
-        _original.Write(_buffer.ToString());
-        _original.Flush();
+        if (_karlDone) return;
+        _karlDone = true;
+        Console.SetOut(_karlOriginal);
+        _karlHandler.Dispose(); // throws on a failed save — the buffered success output is dropped
+        _karlOriginal.Write(_karlBuffer.ToString());
+        _karlOriginal.Flush();
     }
 }

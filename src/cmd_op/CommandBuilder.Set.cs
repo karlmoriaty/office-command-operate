@@ -1,4 +1,4 @@
-// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
+﻿// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
 // SPDX-License-Identifier: Apache-2.0
 
 using System.CommandLine;
@@ -224,7 +224,7 @@ static partial class CommandBuilder
             var properties = ParsePropsArray(props);
 
             using var handler = DocumentHandlerFactory.Open(file.FullName, editable: true);
-            using var deferredOut = CmdOp.Core.DeferredStdout.Begin(handler); // #493: print only after the save lands
+            using var deferredOut = CmdOp.Core.MoriatyDeferredStdout.MoriatyBegin(handler); // #493: print only after the save lands
 
             var outcome = RunSet(handler, file.FullName, path, properties, json, isSelectorSet);
             var stillUnsupported = outcome.Unsupported;

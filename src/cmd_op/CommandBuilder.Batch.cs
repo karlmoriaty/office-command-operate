@@ -1,4 +1,4 @@
-// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
+﻿// Copyright 2026 karlmoriaty (https://github.com/karlmoriaty)
 // SPDX-License-Identifier: Apache-2.0
 
 using System.CommandLine;
@@ -684,7 +684,7 @@ static partial class CommandBuilder
                     // temp copy must not leak on that path.
                     try
                     {
-                        CmdOp.Core.AtomicPackageWriter.ReplaceFile(tmpPath, targetPath);
+                        CmdOp.Core.MoriatyAtomicPackageWriter.MoriatyReplaceFile(tmpPath, targetPath);
                     }
                     catch
                     {

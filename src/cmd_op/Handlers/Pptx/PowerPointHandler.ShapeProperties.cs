@@ -115,7 +115,7 @@ public partial class PowerPointHandler
         if (key == "u") return DrawingUnderlineEnum.Contains(value);
         if (key == "strike") return DrawingStrikeEnum.Contains(value);
         if (key == "cap") return DrawingCapsEnum.Contains(value);
-        if (key is "lang" or "altLang") return CmdOp.Core.Bcp47LanguageTag.IsValid(value);
+        if (key is "lang" or "altLang") return CmdOp.Core.MoriatyBcp47LanguageTag.MoriatyIsValid(value);
         return true; // remaining string attrs (kumimoji handled above; bmk arbitrary string)
     }
 
@@ -2482,7 +2482,7 @@ public partial class PowerPointHandler
                             // (WordHandler.Helpers.cs ~1671).
                             if (key is "lang" or "altLang")
                                 throw new ArgumentException(
-                                    $"Invalid BCP-47 language tag for {key}: '{value}'. Expected a tag like 'en-US', 'ja-JP', or 'ar-SA' (RFC 5646: <= {CmdOp.Core.Bcp47LanguageTag.MaxLength} chars, primary subtag 2-3 letters, then hyphen-separated subtags).");
+                                    $"Invalid BCP-47 language tag for {key}: '{value}'. Expected a tag like 'en-US', 'ja-JP', or 'ar-SA' (RFC 5646: <= {CmdOp.Core.MoriatyBcp47LanguageTag.MaxLength} chars, primary subtag 2-3 letters, then hyphen-separated subtags).");
                             if (key == "kern" && int.TryParse(value, out var kv) && kv < 0)
                                 throw new ArgumentException(
                                     $"Invalid kern '{value}': OOXML ST_TextNonNegativePoint requires kern >= 0 (hundredths of a point).");

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 
 namespace CmdOp.Core;
@@ -15,7 +15,7 @@ namespace CmdOp.Core;
 /// Mirrors the guarantee the standalone batch path already gets from its
 /// File.Replace.
 /// </summary>
-internal static class AtomicPackageWriter
+internal static class MoriatyAtomicPackageWriter
 {
     /// <param name="package">Complete in-memory package bytes. Left at position 0.</param>
     /// <param name="path">Target file, replaced atomically.</param>
@@ -28,31 +28,31 @@ internal static class AtomicPackageWriter
     /// in the same atomic swap (e.g. whole-part flush, self-close normalization).
     /// Runs against the TEMP path — safe, since the original is untouched until the
     /// final replace.</param>
-    public static void Flush(MemoryStream package, string path,
+    public static void MoriatyFlush(MemoryStream package, string path,
                              Action releaseLock, Action reopenLock,
                              Action<string>? postProcessTemp = null)
     {
-        var dir = Path.GetDirectoryName(path);
-        if (string.IsNullOrEmpty(dir)) dir = ".";
-        var tmp = Path.Combine(dir, $".{Path.GetFileName(path)}.savetmp-{Guid.NewGuid():N}");
-        var released = false;
+        var karlDir = Path.GetDirectoryName(path);
+        if (string.IsNullOrEmpty(karlDir)) karlDir = ".";
+        var karlTmp = Path.Combine(karlDir, $".{Path.GetFileName(path)}.savetmp-{Guid.NewGuid():N}");
+        var karlReleased = false;
         try
         {
             package.Position = 0;
-            using (var tf = new FileStream(tmp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            using (var karlTf = new FileStream(karlTmp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
             {
-                package.CopyTo(tf);
+                package.CopyTo(karlTf);
                 // Flush the managed buffer out to the OS. The atomic File.Replace
                 // below is what guarantees crash-safety against process death /
                 // kill / OOM (the OS still commits already-written bytes even if we
                 // die). Power-loss durability would additionally need
                 // Flush(flushToDisk: true); that fsync is deliberately omitted to
                 // keep large-file autosaves cheap.
-                tf.Flush();
+                karlTf.Flush();
             }
-            postProcessTemp?.Invoke(tmp);
+            postProcessTemp?.Invoke(karlTmp);
             releaseLock();
-            released = true;
+            karlReleased = true;
             // File.Replace requires the destination to exist; if the target was
             // renamed or deleted out from under the session (external `mv`, a
             // sibling process, a test moving the file), it throws
@@ -62,13 +62,13 @@ internal static class AtomicPackageWriter
             // and fsync-flushed, so this is just as crash-safe as the replace,
             // and the session's managed path (`path`) is what gets the data.
             if (File.Exists(path))
-                ReplaceFile(tmp, path);
+                MoriatyReplaceFile(karlTmp, path);
             else
-                File.Move(tmp, path);
+                File.Move(karlTmp, path);
         }
         catch
         {
-            try { if (File.Exists(tmp)) File.Delete(tmp); } catch { /* best-effort */ }
+            try { if (File.Exists(karlTmp)) File.Delete(karlTmp); } catch { /* best-effort */ }
             throw;
         }
         finally
@@ -77,7 +77,7 @@ internal static class AtomicPackageWriter
             // Reopen the caller's handle if we released it — even when Replace
             // threw, so the session can retry the flush on the still-intact
             // original at the next save/close.
-            if (released) { try { reopenLock(); } catch { /* next flush resurfaces it */ } }
+            if (karlReleased) { try { reopenLock(); } catch { /* next flush resurfaces it */ } }
         }
     }
 
@@ -92,15 +92,15 @@ internal static class AtomicPackageWriter
     /// unwritable target makes the move fail too, so the error still surfaces.
     /// Other platforms keep File.Replace unchanged.
     /// </summary>
-    public static void ReplaceFile(string tmp, string path)
+    public static void MoriatyReplaceFile(string karlTmp, string path)
     {
         try
         {
-            File.Replace(tmp, path, destinationBackupFileName: null);
+            File.Replace(karlTmp, path, destinationBackupFileName: null);
         }
         catch (UnauthorizedAccessException) when (OperatingSystem.IsWindows())
         {
-            File.Move(tmp, path, overwrite: true);
+            File.Move(karlTmp, path, overwrite: true);
         }
     }
 }

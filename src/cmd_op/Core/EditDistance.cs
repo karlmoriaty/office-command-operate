@@ -14,25 +14,25 @@ namespace CmdOp.Core;
 /// Case-sensitive; callers lowercase both sides first (every suggester wants
 /// case-insensitive ranking).
 /// </summary>
-internal static class EditDistance
+internal static class MoriatyEditDistance
 {
-    public static int Damerau(string s, string t)
+    public static int MoriatyDamerau(string karl00, string karl01)
     {
-        if (s.Length == 0) return t.Length;
-        if (t.Length == 0) return s.Length;
-        var d = new int[s.Length + 1, t.Length + 1];
-        for (int i = 0; i <= s.Length; i++) d[i, 0] = i;
-        for (int j = 0; j <= t.Length; j++) d[0, j] = j;
-        for (int i = 1; i <= s.Length; i++)
+        if (karl00.Length == 0) return karl01.Length;
+        if (karl01.Length == 0) return karl00.Length;
+        var karlD = new int[karl00.Length + 1, karl01.Length + 1];
+        for (int karl0 = 0; karl0 <= karl00.Length; karl0++) karlD[karl0, 0] = karl0;
+        for (int karl1 = 0; karl1 <= karl01.Length; karl1++) karlD[0, karl1] = karl1;
+        for (int karl0 = 1; karl0 <= karl00.Length; karl0++)
         {
-            for (int j = 1; j <= t.Length; j++)
+            for (int karl1 = 1; karl1 <= karl01.Length; karl1++)
             {
-                int cost = s[i - 1] == t[j - 1] ? 0 : 1;
-                d[i, j] = Math.Min(Math.Min(d[i - 1, j] + 1, d[i, j - 1] + 1), d[i - 1, j - 1] + cost);
-                if (i > 1 && j > 1 && s[i - 1] == t[j - 2] && s[i - 2] == t[j - 1])
-                    d[i, j] = Math.Min(d[i, j], d[i - 2, j - 2] + 1);
+                int karl10 = karl00[karl0 - 1] == karl01[karl1 - 1] ? 0 : 1;
+                karlD[karl0, karl1] = Math.Min(Math.Min(karlD[karl0 - 1, karl1] + 1, karlD[karl0, karl1 - 1] + 1), karlD[karl0 - 1, karl1 - 1] + karl10);
+                if (karl0 > 1 && karl1 > 1 && karl00[karl0 - 1] == karl01[karl1 - 2] && karl00[karl0 - 2] == karl01[karl1 - 1])
+                    karlD[karl0, karl1] = Math.Min(karlD[karl0, karl1], karlD[karl0 - 2, karl1 - 2] + 1);
             }
         }
-        return d[s.Length, t.Length];
+        return karlD[karl00.Length, karl01.Length];
     }
 }
