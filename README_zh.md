@@ -1,19 +1,11 @@
-<h1 align="center">cmd_op</h1>
-
-<p align="center"><sub>office-command-operate · <b>cmd_op</b></sub></p>
-
-<p align="center">
-  <b>为 AI 智能体而生的 Office 套件。</b><br/>
-  用一个自包含二进制程序创建、读取、编辑 Word、Excel 和 PowerPoint ——<br/>
-  确定性 JSON、内置渲染引擎，无需安装 Microsoft Office。
-</p>
-
-<p align="center">
-  <b>1 个二进制</b> &nbsp;·&nbsp; <b>3 种格式</b> &nbsp;·&nbsp; <b>350+ 函数</b> &nbsp;·&nbsp; <b>0 依赖</b> &nbsp;·&nbsp; <b>全 JSON</b>
-</p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme-editorial-dark.svg">
+  <img src="assets/readme-editorial-light.svg" alt="cmd_op —— 让智能体看见 Office。面向 AI 智能体的 Office 套件：Word、Excel 和 PowerPoint，一个自包含二进制。" width="100%">
+</picture>
 
 <p align="center">
   <a href="https://github.com/karlmoriaty/office-command-operate/releases"><img src="https://img.shields.io/github/v/release/karlmoriaty/office-command-operate?style=flat-square&label=release" alt="Release"></a>
+  <a href="https://github.com/karlmoriaty/office-command-operate/stargazers"><img src="https://img.shields.io/github/stars/karlmoriaty/office-command-operate?style=flat-square&label=stars" alt="Stars"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue?style=flat-square" alt="License"></a>
   <a href="https://www.npmjs.com/package/cmd_op"><img src="https://img.shields.io/npm/v/cmd_op?style=flat-square&label=npm" alt="npm"></a>
   <a href="https://pypi.org/project/cmd-op-sdk/"><img src="https://img.shields.io/pypi/v/cmd-op-sdk?style=flat-square&label=pypi" alt="PyPI"></a>
@@ -24,15 +16,7 @@
 <p align="center"><a href="README.md">English</a> · <a href="README_de.md">Deutsch</a> · <a href="README_fr.md">Français</a> · <b>中文</b> · <a href="README_ja.md">日本語</a> · <a href="README_ko.md">한국어</a></p>
 
 <p align="center"><sub>
-<a href="#loop">闭环</a> ·
-<a href="#quick-start">快速开始</a> ·
-<a href="#what-makes-it-different">为什么与众不同</a> ·
-<a href="#core-capabilities">核心能力</a> ·
-<a href="#showcase">案例展示</a> ·
-<a href="#for-ai-agents">智能体集成</a> ·
-<a href="#sdks">SDK</a> ·
-<a href="#command-reference">命令</a> ·
-<a href="#installation">安装</a>
+<a href="#showcase">案例展示</a> · <a href="#quick-start">快速开始</a> · <a href="#loop">闭环</a> · <a href="#what-makes-it-different">为什么与众不同</a> · <a href="#core-capabilities">核心能力</a> · <a href="#for-ai-agents">智能体集成</a> · <a href="#sdks">SDK</a> · <a href="#command-reference">命令</a> · <a href="#installation">安装</a> · <a href="#contributing">参与贡献</a>
 </sub></p>
 
 ---
@@ -41,21 +25,70 @@ cmd_op 让任何 AI 智能体完全掌控 `.docx`、`.xlsx` 和 `.pptx` —— �
 
 > **它的独特之处在于：智能体能够"看见"。** 内置高保真渲染引擎把文档转成 HTML 和 PNG，智能体因此能查看自己的产出，发现溢出的标题或重叠的形状并修正 —— 无需人工介入，即可闭合 *渲染 → 查看 → 修正* 的循环。
 
-<a name="loop"></a>
+## 从哪里开始
 
-## 闭环
+<table>
+<tr>
+<td width="33%" valign="top">
+<br/>
+<b>构建智能体</b><br/>
+<sub>给它一双手和一双眼睛。一次安装就把二进制、技能文件和 MCP 接入 Claude Code、Cursor、Copilot 等工具。</sub><br/><br/>
+<a href="#for-ai-agents">智能体接入 →</a>
+<br/><br/>
+</td>
+<td width="33%" valign="top">
+<br/>
+<b>编写自动化</b><br/>
+<sub>一个 CLI 覆盖全部格式，JSON 进、JSON 出。可写脚本、可管道，也可从 Python 和 Node 调用。</sub><br/><br/>
+<a href="#quick-start">快速开始 →</a> · <a href="#sdks">SDK</a>
+<br/><br/>
+</td>
+<td width="33%" valign="top">
+<br/>
+<b>随便看看</b><br/>
+<sub>看看 AI 智能体已经能用它做出什么 —— 演示文稿、论文和仪表盘，没有模板，也没有人工编辑。</sub><br/><br/>
+<a href="#showcase">案例展示 →</a>
+<br/><br/>
+</td>
+</tr>
+</table>
 
-```text
-agent ──writes JSON──▶ cmd_op ──renders──▶ HTML / PNG
-  ▲                    (1 binary)                  │
-  └────────── sees the result, fixes, retries ─────┘
-```
+---
 
-其他所有 Office 库交给智能体的都是一个"瞎眼"的 API，而 cmd_op 给它一双眼睛：`view html`、`view screenshot` 和 `watch` 渲染出真实版式，错误由智能体自己发现并修正 —— 在 CI 中、在 Docker 中、在没有显示器的服务器上都能做到。
+<a name="showcase"></a>
+
+<h2 align="center">案例展示</h2>
+
+<p align="center">以下所有文档均由 AI 智能体通过 cmd_op 全自动创建 ——<br/>
+无模板、无人工编辑。</p>
+
+<p align="center"><b>Word</b></p>
+
+<table>
+<tr>
+<td width="33%"><img src="assets/showcase/word1.gif" alt="cmd_op 学术论文 (Word)"></td>
+<td width="33%"><img src="assets/showcase/word2.gif" alt="cmd_op 项目建议书 (Word)"></td>
+<td width="33%"><img src="assets/showcase/word3.gif" alt="cmd_op 年度报告 (Word)"></td>
+</tr>
+</table>
+
+<p align="center"><b>Excel</b></p>
+
+<table>
+<tr>
+<td width="33%"><img src="assets/showcase/excel1.gif" alt="cmd_op 预算跟踪 (Excel)"></td>
+<td width="33%"><img src="assets/showcase/excel2.gif" alt="cmd_op 成绩管理 (Excel)"></td>
+<td width="33%"><img src="assets/showcase/excel3.gif" alt="cmd_op 销售仪表盘 (Excel)"></td>
+</tr>
+</table>
+
+---
 
 <a name="quick-start"></a>
 
 ## 快速开始
+
+<p><sub>一分钟内从零到一个可实时预览的文档。</sub></p>
 
 ```bash
 # Linux
@@ -77,9 +110,25 @@ cmd_op add deck.pptx / --type slide --prop title="Hello, World!"
 
 整个循环就这么简单。每次 `add`、`set` 或 `remove` 都会实时刷新预览，浏览器就是你的反馈窗口。
 
+<a name="loop"></a>
+
+## 闭环
+
+<p><sub>渲染 → 查看 → 修正，全程无需人工介入。</sub></p>
+
+<p align="center">
+  <img src="assets/readme-loop.png" alt="闭环：智能体写入 JSON，cmd_op 渲染 HTML 或 PNG，智能体检查结果并修正，直到通过" width="100%">
+</p>
+
+其他所有 Office 库交给智能体的都是一个"瞎眼"的 API，而 cmd_op 给它一双眼睛：`view html`、`view screenshot` 和 `watch` 渲染出真实版式，错误由智能体自己发现并修正 —— 在 CI 中、在 Docker 中、在没有显示器的服务器上都能做到。
+
+---
+
 <a name="what-makes-it-different"></a>
 
 ## 为什么与众不同
+
+<p><sub>六个要点，把“看不见”的库变成可反馈的闭环。</sub></p>
 
 <table>
 <tr>
@@ -124,6 +173,8 @@ cmd_op add deck.pptx / --type slide --prop title="Hello, World!"
 
 ## 核心能力
 
+<p><sub>宣传语背后的细节 —— 每一项都随单个二进制一起提供。</sub></p>
+
 ### 渲染引擎 —— 智能体的"眼睛"
 
 一个从零实现、高保真的 HTML 渲染器内置于二进制中。它覆盖形状、图表（趋势线、误差线、瀑布图、K 线图、迷你图）、公式（OMML → LaTeX，由 KaTeX 渲染）、通过 Three.js 渲染的 3D `.glb` 模型、morph 过渡、幻灯片缩放和形状效果。按页 PNG 截图则通过把渲染出的 HTML 交给无头浏览器生成。
@@ -135,6 +186,30 @@ cmd_op watch deck.pptx                             # http://localhost:26315
 ```
 
 > 没有可视化，生成幻灯片的智能体就是在盲飞 —— 它能读 DOM，却判断不出标题是否溢出、两个形状是否重叠。因为渲染内置在二进制里，这个循环在 CI、Docker 和无显示器的服务器上都能工作。
+
+### PDF、diff 与本地 HTTP API
+
+同一套引擎之上的三个交付面：
+
+```bash
+# PDF / 打印：内置（Chrome/Edge），安装了导出插件时优先用插件
+cmd_op view deck.pptx pdf -o deck.pdf      # 幻灯片原生 13.33×7.5in 页面
+cmd_op view report.docx pdf -o report.pdf  # 采用首节页面尺寸
+
+# 文档比较：按格式分节，逐行比较
+cmd_op diff v1.docx v2.docx                # 退出码 0 相同，1 有差异
+cmd_op diff old.xlsx new.xlsx --json       # {format, identical, added, removed, sections[]}
+
+# 供 SDK / 工作流工具使用的 HTTP API
+cmd_op serve --port 26316
+curl -s localhost:26316/healthz
+curl -s -X POST localhost:26316/v1/exec \
+  -d '{"args":["view","deck.pptx","stats"]}'   # -> {exit,stdout,stderr}
+```
+
+PDF 导出打印的就是 HTML 预览本身（隐藏侧栏、每张幻灯片/工作表一页、`print-color-adjust: exact`），所见即所得。`diff` 比较的文本模型与 `view text` 一致，xlsx 行与 pptx 幻灯片作为命名分节。
+
+`serve` 是**本地集成接口**，不是生产服务器：默认仅监听回环地址、一次只跑一条命令、纯 HTTP，无 TLS 和限流，任何能访问它的调用方都能执行任意一次性 CLI 命令。请保持在本机使用；需要远程访问时，在前面加一层带 TLS 和鉴权的反向代理（见 [`docs/commands/serve.md`](docs/commands/serve.md)）。
 
 ### 公式与数据透视引擎
 
@@ -273,55 +348,6 @@ cmd_op raw-set report.docx document \
 </details>
 
 ---
-
-<a name="showcase"></a>
-
-<h2 align="center">案例展示</h2>
-
-<p align="center">以下所有文档均由 AI 智能体通过 cmd_op 全自动创建 ——<br/>
-无模板、无人工编辑。</p>
-
-<p align="center"><b>PowerPoint</b></p>
-
-<table>
-<tr>
-<td width="33%"><img src="assets/designwhatmovesyou.gif" alt="cmd_op 设计演示 (PowerPoint)"></td>
-<td width="33%"><img src="assets/horizon.gif" alt="cmd_op 商务演示 (PowerPoint)"></td>
-<td width="33%"><img src="assets/efforless.gif" alt="cmd_op 科技演示 (PowerPoint)"></td>
-</tr>
-<tr>
-<td width="33%"><img src="assets/blackhole.gif" alt="cmd_op 太空演示 (PowerPoint)"></td>
-<td width="33%"><img src="assets/first-ppt-gaming.gif" alt="cmd_op 游戏演示 (PowerPoint)"></td>
-<td width="33%"><img src="assets/shiba.gif" alt="cmd_op 创意演示 (PowerPoint)"></td>
-</tr>
-</table>
-
-<details>
-<summary><strong>更多示例 —— Word 文档与 Excel 电子表格</strong></summary>
-
-<br/>
-
-<p align="center"><strong>Word</strong></p>
-
-<table>
-<tr>
-<td width="33%"><img src="assets/showcase/word1.gif" alt="cmd_op 学术论文 (Word)"></td>
-<td width="33%"><img src="assets/showcase/word2.gif" alt="cmd_op 项目建议书 (Word)"></td>
-<td width="33%"><img src="assets/showcase/word3.gif" alt="cmd_op 年度报告 (Word)"></td>
-</tr>
-</table>
-
-<p align="center"><strong>Excel</strong></p>
-
-<table>
-<tr>
-<td width="33%"><img src="assets/showcase/excel1.gif" alt="cmd_op 预算跟踪 (Excel)"></td>
-<td width="33%"><img src="assets/showcase/excel2.gif" alt="cmd_op 成绩管理 (Excel)"></td>
-<td width="33%"><img src="assets/showcase/excel3.gif" alt="cmd_op 销售仪表盘 (Excel)"></td>
-</tr>
-</table>
-
-</details>
 
 <a name="for-ai-agents"></a>
 
@@ -530,7 +556,8 @@ cmd_op --help                     # 完整概览
 | 命令 | 说明 |
 |------|------|
 | [`create`](docs/commands/create.md) | 创建空白 .docx、.xlsx 或 .pptx（根据扩展名判断类型） |
-| [`view`](docs/commands/view.md) | 查看内容（模式：`outline`、`text`、`annotated`、`stats`（`--page-count`）、`issues`、`html`、`svg`、`screenshot`、`pdf`（经 exporter 插件）、`forms`（经 format-handler 插件））。docx 支持 `--render auto\|native\|html`。 |
+| [`view`](docs/commands/view.md) | 查看内容（模式：`outline`、`text`、`annotated`、`stats`（`--page-count`）、`issues`、`html`、`svg`、`screenshot`、`pdf`、`forms`（经 format-handler 插件））。docx 支持 `--render auto\|native\|html`。 PDF 安装插件时用插件，否则走内置 HTML → Chrome/Edge 打印管线。 |
+| [`diff`](docs/commands/diff.md) | 逐行比较两个文档（docx 段落、xlsx 行、pptx 幻灯片文本）。退出码 0 = 相同，1 = 有差异，2 = 错误；`--json` 返回结构化变更。 |
 | [`load_skill`](docs/commands/skills.md) | 输出内置的 SKILL.md 内容，用于专项技能（无需安装） |
 | [`get`](docs/commands/get.md) | 获取元素及子元素（`--depth N`、`--json`） |
 | [`query`](docs/commands/query.md) | 类 CSS 查询，支持布尔 `and`/`or`、按列名匹配行（`row[Salary>5000]`）、`--find` 标志 |
@@ -547,6 +574,7 @@ cmd_op --help                     # 完整概览
 | [`plugins`](docs/commands/plugins.md) | 列出 / 查看 / 检查已安装插件（通过 dump-reader / exporter / format-handler 扩展 `.doc`、`.hwpx`、`.pdf` 导出） |
 | [`merge`](docs/commands/merge.md) | 模板合并 —— 用 JSON 数据替换 `{{key}}` 占位符 |
 | [`watch`](docs/commands/watch.md) | 浏览器中的实时 HTML 预览，自动刷新 |
+| [`serve`](docs/commands/serve.md) | 本地 HTTP API（`GET /healthz`、`POST /v1/exec`），供 SDK、n8n/Dify 及其他语言自动化使用。默认仅回环地址；远程绑定需要 `--token`。 |
 | [`mcp`](docs/commands/mcp.md) | 启动 MCP 服务器，用于 AI 工具集成 |
 | [`raw`](docs/commands/raw.md) | 查看文档部件的原始 XML |
 | [`raw-set`](docs/commands/raw.md) | 通过 XPath 修改原始 XML |
@@ -620,6 +648,7 @@ cmd_op
 
 - **按格式：**[Word](docs/reference/docx.md) · [Excel](docs/reference/xlsx.md) · [PowerPoint](docs/reference/pptx.md)
 - **全部命令：**[docs/README.md](docs/README.md)
+- **Wiki：**[GitHub Wiki](https://github.com/karlmoriaty/office-command-operate/wiki) —— 快速开始、常见问题与架构说明
 - **工作流：**[examples/](examples/) —— Word、Excel、PowerPoint 的可复制脚本，附带输出文件
 - **故障排除：**[常见错误与解决方案](docs/troubleshooting.md)
 - **智能体指南：**[SKILL.md](SKILL.md) —— 文档导航决策树
@@ -632,13 +661,34 @@ cmd_op
 ./build.sh
 ```
 
+## 工具链
+
+- **Rust 工作区**（[rust/README.md](rust/README.md)）—— 零依赖的发布校验（SHA256SUMS、CLI `--version` 门禁、公式一致性语料），以及 `cmd_op-ooxml`：无需渲染引擎、直接从 OOXML zip 回答 `inspect`、`text`、`verify`、`diff` 的包检查器。
+- **[tools/envelope-check](tools/envelope-check/README.md)** —— 场景驱动的黑盒运行器，验证 `--json` 信封契约；CI 在 Linux 和 Windows 上用它跑最新发布产物。
+- **[tools/capability-index](tools/capability-index/README.md)** —— 从 `schemas/help` 生成带类型的目录，附一致性审计与文档漂移检查（`docs`），覆盖 `docs/reference` 元素树和本指南、`SKILL.md` 中使用的 `--prop` 键；提交的目录或指南一旦漂移，CI 即失败。
+
+## 已收录于 Glama
+
+[![cmd_op MCP server](https://glama.ai/mcp/servers/karlmoriaty/office-command-operate/badges/score.svg)](https://glama.ai/mcp/servers/karlmoriaty/office-command-operate)
+
+浏览该服务器的工具与质量评分，或在 [MCP Inspector](https://glama.ai/mcp/inspector) 中在线试用。
+
+<a name="contributing"></a>
+
+## 参与贡献
+
+<p><sub>项目尚早、迭代很快 —— 欢迎帮忙。</sub></p>
+
+- **发现 Bug？** 提交 [issue](https://github.com/karlmoriaty/office-command-operate/issues)，附上运行的命令和 `--json` 输出，通常足以复现。
+- **想动手开发？** [CONTRIBUTING.zh.md](CONTRIBUTING.zh.md) 介绍了目录结构、构建和测试命令。
+- **想做共同维护者？** 项目正在寻找每周投入 2–4 小时的共同维护者，模块不限 —— 欢迎加入[招募帖](https://github.com/karlmoriaty/office-command-operate/discussions/1)。
+
 ## 许可证
 
 [Apache License 2.0](LICENSE) · © 2026 karlmoriaty
 
 欢迎通过 [GitHub Issues](https://github.com/karlmoriaty/office-command-operate/issues) 提交 Bug 报告和贡献代码。
 
-项目正在招募共同维护者，详见 [CONTRIBUTING.zh.md](CONTRIBUTING.zh.md) 与[招募帖](https://github.com/karlmoriaty/office-command-operate/discussions/1)。
 
 ---
 

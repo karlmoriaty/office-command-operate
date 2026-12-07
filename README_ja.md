@@ -1,19 +1,11 @@
-<h1 align="center">cmd_op</h1>
-
-<p align="center"><sub>office-command-operate · <b>cmd_op</b></sub></p>
-
-<p align="center">
-  <b>AI エージェントのために作られた Office スイート。</b><br/>
-  単一の自己完結型バイナリで Word、Excel、PowerPoint を作成・読み取り・編集 —<br/>
-  決定論的 JSON、内蔵レンダラー、Microsoft Office 不要。
-</p>
-
-<p align="center">
-  <b>バイナリ1つ</b> &nbsp;·&nbsp; <b>3形式</b> &nbsp;·&nbsp; <b>350+関数</b> &nbsp;·&nbsp; <b>依存ゼロ</b> &nbsp;·&nbsp; <b>すべてJSON</b>
-</p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme-editorial-dark.svg">
+  <img src="assets/readme-editorial-light.svg" alt="cmd_op — エージェントに Office を見る目を。AI エージェントのための Office スイート：Word、Excel、PowerPoint を 1 つのバイナリで。" width="100%">
+</picture>
 
 <p align="center">
   <a href="https://github.com/karlmoriaty/office-command-operate/releases"><img src="https://img.shields.io/github/v/release/karlmoriaty/office-command-operate?style=flat-square&label=release" alt="Release"></a>
+  <a href="https://github.com/karlmoriaty/office-command-operate/stargazers"><img src="https://img.shields.io/github/stars/karlmoriaty/office-command-operate?style=flat-square&label=stars" alt="Stars"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue?style=flat-square" alt="License"></a>
   <a href="https://www.npmjs.com/package/cmd_op"><img src="https://img.shields.io/npm/v/cmd_op?style=flat-square&label=npm" alt="npm"></a>
   <a href="https://pypi.org/project/cmd-op-sdk/"><img src="https://img.shields.io/pypi/v/cmd-op-sdk?style=flat-square&label=pypi" alt="PyPI"></a>
@@ -24,15 +16,7 @@
 <p align="center"><a href="README.md">English</a> · <a href="README_de.md">Deutsch</a> · <a href="README_fr.md">Français</a> · <a href="README_zh.md">中文</a> · <b>日本語</b> · <a href="README_ko.md">한국어</a></p>
 
 <p align="center"><sub>
-<a href="#loop">ループ</a> ·
-<a href="#quick-start">クイックスタート</a> ·
-<a href="#what-makes-it-different">選ばれる理由</a> ·
-<a href="#core-capabilities">主な機能</a> ·
-<a href="#showcase">ショーケース</a> ·
-<a href="#for-ai-agents">AI エージェント向け</a> ·
-<a href="#sdks">SDK</a> ·
-<a href="#command-reference">コマンド</a> ·
-<a href="#installation">インストール</a>
+<a href="#showcase">ショーケース</a> · <a href="#quick-start">クイックスタート</a> · <a href="#loop">ループ</a> · <a href="#what-makes-it-different">選ばれる理由</a> · <a href="#core-capabilities">主な機能</a> · <a href="#for-ai-agents">AI エージェント向け</a> · <a href="#sdks">SDK</a> · <a href="#command-reference">コマンド</a> · <a href="#installation">インストール</a> · <a href="#contributing">コントリビュート</a>
 </sub></p>
 
 ---
@@ -41,21 +25,70 @@ cmd_op は、チャットからでも、スクリプトからでも、他のプ�
 
 > **最大の違いは、エージェントが「見る」ことができる点です。** 内蔵の高忠実度レンダリングエンジンがドキュメントを HTML と PNG に変換するため、エージェントは自分の出力を見て、はみ出したタイトルや重なった図形に気づいて修正できます — 人間を介さずに *レンダリング → 見る → 修正* のループを閉じます。
 
-<a name="loop"></a>
+## はじめかた
 
-## ループ
+<table>
+<tr>
+<td width="33%" valign="top">
+<br/>
+<b>エージェントを組み込む</b><br/>
+<sub>手と目を与える。1 回のインストールでバイナリ、スキルファイル、MCP を Claude Code、Cursor、Copilot などに接続。</sub><br/><br/>
+<a href="#for-ai-agents">エージェント設定 →</a>
+<br/><br/>
+</td>
+<td width="33%" valign="top">
+<br/>
+<b>自動化を書く</b><br/>
+<sub>全フォーマットを 1 つの CLI で。JSON を入れて JSON を返す。スクリプトでもパイプでも、Python / Node からでも。</sub><br/><br/>
+<a href="#quick-start">クイックスタート →</a> · <a href="#sdks">SDK</a>
+<br/><br/>
+</td>
+<td width="33%" valign="top">
+<br/>
+<b>まず眺める</b><br/>
+<sub>AI エージェントが作った実例を見る — スライド、論文、ダッシュボード。テンプレートも手作業もなし。</sub><br/><br/>
+<a href="#showcase">ショーケース →</a>
+<br/><br/>
+</td>
+</tr>
+</table>
 
-```text
-agent ──writes JSON──▶ cmd_op ──renders──▶ HTML / PNG
-  ▲                    (1 binary)                  │
-  └────────── sees the result, fixes, retries ─────┘
-```
+---
 
-他の Office ライブラリはエージェントに「目隠し」の API を渡すだけ。cmd_op は目を与えます。`view html`、`view screenshot`、`watch` が実際のレイアウトをレンダリングするので、誤りはエージェント自身が発見できます — CI でも、Docker でも、ディスプレイのないサーバーでも。
+<a name="showcase"></a>
+
+<h2 align="center">ショーケース</h2>
+
+<p align="center">以下の文書はすべて AI エージェントが cmd_op を通じて全自動で作成 —<br/>
+テンプレートなし、手動編集なし。</p>
+
+<p align="center"><b>Word</b></p>
+
+<table>
+<tr>
+<td width="33%"><img src="assets/showcase/word1.gif" alt="cmd_op 学術論文 (Word)"></td>
+<td width="33%"><img src="assets/showcase/word2.gif" alt="cmd_op プロジェクト提案書 (Word)"></td>
+<td width="33%"><img src="assets/showcase/word3.gif" alt="cmd_op 年次報告書 (Word)"></td>
+</tr>
+</table>
+
+<p align="center"><b>Excel</b></p>
+
+<table>
+<tr>
+<td width="33%"><img src="assets/showcase/excel1.gif" alt="cmd_op 予算管理 (Excel)"></td>
+<td width="33%"><img src="assets/showcase/excel2.gif" alt="cmd_op 成績管理 (Excel)"></td>
+<td width="33%"><img src="assets/showcase/excel3.gif" alt="cmd_op 売上ダッシュボード (Excel)"></td>
+</tr>
+</table>
+
+---
 
 <a name="quick-start"></a>
 
 ## クイックスタート
+
+<p><sub>1 分以内に、何もない状態からライブプレビュー付きのドキュメントへ。</sub></p>
 
 ```bash
 # Linux
@@ -77,9 +110,25 @@ cmd_op add deck.pptx / --type slide --prop title="Hello, World!"
 
 ループはこれだけです。`add`、`set`、`remove` のたびにプレビューがリアルタイムで更新され、ブラウザがフィードバックの窓になります。
 
+<a name="loop"></a>
+
+## ループ
+
+<p><sub>レンダリング → 確認 → 修正。人の介在なしで回ります。</sub></p>
+
+<p align="center">
+  <img src="assets/readme-loop.png" alt="ループ：エージェントが JSON を書き、cmd_op が HTML / PNG に描画し、エージェントが確認して合格するまで修正" width="100%">
+</p>
+
+他の Office ライブラリはエージェントに「目隠し」の API を渡すだけ。cmd_op は目を与えます。`view html`、`view screenshot`、`watch` が実際のレイアウトをレンダリングするので、誤りはエージェント自身が発見できます — CI でも、Docker でも、ディスプレイのないサーバーでも。
+
+---
+
 <a name="what-makes-it-different"></a>
 
 ## 選ばれる理由
+
+<p><sub>「見えない」ライブラリをフィードバックループに変える 6 つの考え方。</sub></p>
 
 <table>
 <tr>
@@ -124,6 +173,8 @@ cmd_op add deck.pptx / --type slide --prop title="Hello, World!"
 
 ## 主な機能
 
+<p><sub>キャッチコピーの裏側 — すべて 1 つのバイナリに同梱。</sub></p>
+
 ### レンダリングエンジン — エージェントの「目」
 
 ゼロから実装した高忠実度の HTML レンダラーがバイナリに内蔵されています。図形、チャート（トレンドライン、エラーバー、ウォーターフォール、ローソク足、スパークライン）、数式（OMML → LaTeX、KaTeX でレンダリング）、Three.js による 3D `.glb` モデル、モーフトランジション、スライドズーム、図形エフェクトをカバー。ページごとの PNG スクリーンショットは、レンダリングした HTML をヘッドレスブラウザに通して生成されます。
@@ -135,6 +186,30 @@ cmd_op watch deck.pptx                             # http://localhost:26315
 ```
 
 > 可視化がなければ、スライドを生成するエージェントは目隠しで飛んでいるようなもの — DOM は読めても、タイトルがはみ出しているか、2 つの図形が重なっているかは判断できません。レンダリングがバイナリに内蔵されているため、このループは CI、Docker、ディスプレイのないサーバーでも機能します。
+
+### PDF、diff、ローカル HTTP API
+
+同じエンジンの上に 3 つの出力面があります:
+
+```bash
+# PDF / 印刷: 内蔵（Chrome/Edge）。エクスポータープラグインがあれば優先
+cmd_op view deck.pptx pdf -o deck.pdf      # スライド実寸 13.33×7.5in ページ
+cmd_op view report.docx pdf -o report.pdf  # 先頭セクションの用紙サイズ
+
+# ドキュメント比較: 形式ごとにセクション分けして行単位で比較
+cmd_op diff v1.docx v2.docx                # 終了コード 0 同一、1 差分あり
+cmd_op diff old.xlsx new.xlsx --json       # {format, identical, added, removed, sections[]}
+
+# SDK / ワークフローツール向け HTTP API
+cmd_op serve --port 26316
+curl -s localhost:26316/healthz
+curl -s -X POST localhost:26316/v1/exec \
+  -d '{"args":["view","deck.pptx","stats"]}'   # -> {exit,stdout,stderr}
+```
+
+PDF 出力は HTML プレビューそのものを印刷します（サイドバー非表示、シート/スライド 1 枚 1 ページ、`print-color-adjust: exact`）。見たままが紙に載ります。`diff` は `view text` と同じテキストモデルを比較し、xlsx の行と pptx のスライドを名前付きセクションとして扱います。
+
+`serve` は**ローカル統合面**であり、本番サーバーではありません。既定ではループバックのみ、同時に 1 コマンド、TLS もレート制限もない素の HTTP で、ポートに到達できる呼び出し元は任意のワンショット CLI コマンドを実行できます。同一マシン上で使ってください。リモートアクセスには TLS と認証付きのリバースプロキシを前段に置きます（[`docs/commands/serve.md`](docs/commands/serve.md)）。
 
 ### 数式 & ピボットエンジン
 
@@ -273,55 +348,6 @@ cmd_op raw-set report.docx document \
 </details>
 
 ---
-
-<a name="showcase"></a>
-
-<h2 align="center">ショーケース</h2>
-
-<p align="center">以下の文書はすべて AI エージェントが cmd_op を通じて全自動で作成 —<br/>
-テンプレートなし、手動編集なし。</p>
-
-<p align="center"><b>PowerPoint</b></p>
-
-<table>
-<tr>
-<td width="33%"><img src="assets/designwhatmovesyou.gif" alt="cmd_op デザインプレゼン (PowerPoint)"></td>
-<td width="33%"><img src="assets/horizon.gif" alt="cmd_op ビジネスプレゼン (PowerPoint)"></td>
-<td width="33%"><img src="assets/efforless.gif" alt="cmd_op テクノロジープレゼン (PowerPoint)"></td>
-</tr>
-<tr>
-<td width="33%"><img src="assets/blackhole.gif" alt="cmd_op 宇宙プレゼン (PowerPoint)"></td>
-<td width="33%"><img src="assets/first-ppt-gaming.gif" alt="cmd_op ゲームプレゼン (PowerPoint)"></td>
-<td width="33%"><img src="assets/shiba.gif" alt="cmd_op クリエイティブプレゼン (PowerPoint)"></td>
-</tr>
-</table>
-
-<details>
-<summary><strong>その他の例 — Word 文書と Excel スプレッドシート</strong></summary>
-
-<br/>
-
-<p align="center"><strong>Word</strong></p>
-
-<table>
-<tr>
-<td width="33%"><img src="assets/showcase/word1.gif" alt="cmd_op 学術論文 (Word)"></td>
-<td width="33%"><img src="assets/showcase/word2.gif" alt="cmd_op プロジェクト提案書 (Word)"></td>
-<td width="33%"><img src="assets/showcase/word3.gif" alt="cmd_op 年次報告書 (Word)"></td>
-</tr>
-</table>
-
-<p align="center"><strong>Excel</strong></p>
-
-<table>
-<tr>
-<td width="33%"><img src="assets/showcase/excel1.gif" alt="cmd_op 予算管理 (Excel)"></td>
-<td width="33%"><img src="assets/showcase/excel2.gif" alt="cmd_op 成績管理 (Excel)"></td>
-<td width="33%"><img src="assets/showcase/excel3.gif" alt="cmd_op 売上ダッシュボード (Excel)"></td>
-</tr>
-</table>
-
-</details>
 
 <a name="for-ai-agents"></a>
 
@@ -530,7 +556,8 @@ cmd_op --help                     # 全体概要
 | コマンド | 説明 |
 |---------|------|
 | [`create`](docs/commands/create.md) | 空白の .docx、.xlsx、.pptx を作成（拡張子からタイプを判定） |
-| [`view`](docs/commands/view.md) | コンテンツを表示（モード：`outline`、`text`、`annotated`、`stats`（`--page-count`）、`issues`、`html`、`svg`、`screenshot`、`pdf`（exporter プラグイン経由）、`forms`（format-handler プラグイン経由））。docx は `--render auto\|native\|html` に対応。 |
+| [`view`](docs/commands/view.md) | コンテンツを表示（モード：`outline`、`text`、`annotated`、`stats`（`--page-count`）、`issues`、`html`、`svg`、`screenshot`、`pdf`、`forms`（format-handler プラグイン経由））。docx は `--render auto\|native\|html` に対応。 PDF はエクスポータープラグインがあればそれを使い、なければ内蔵の HTML → Chrome/Edge 印刷パイプラインで出力します。 |
+| [`diff`](docs/commands/diff.md) | 2 つのドキュメントを行単位で比較（docx 段落、xlsx 行、pptx スライドテキスト）。終了コード 0 = 同一、1 = 差分、2 = エラー。`--json` で構造化された変更を返します。 |
 | [`load_skill`](docs/commands/skills.md) | 専用スキルの組み込み SKILL.md 内容を出力（インストール不要） |
 | [`get`](docs/commands/get.md) | 要素と子要素を取得（`--depth N`、`--json`） |
 | [`query`](docs/commands/query.md) | CSS 風クエリ。ブール `and`/`or`、行の列名指定（`row[Salary>5000]`）、`--find` フラグに対応 |
@@ -547,6 +574,7 @@ cmd_op --help                     # 全体概要
 | [`plugins`](docs/commands/plugins.md) | インストール済みプラグインの一覧 / 検査 / リント（dump-reader / exporter / format-handler で `.doc`、`.hwpx`、`.pdf` エクスポートに拡張） |
 | [`merge`](docs/commands/merge.md) | テンプレートマージ — `{{key}}` プレースホルダーを JSON データで置換 |
 | [`watch`](docs/commands/watch.md) | ブラウザでライブ HTML プレビュー、自動更新 |
+| [`serve`](docs/commands/serve.md) | ローカル HTTP API（`GET /healthz`、`POST /v1/exec`）。SDK、n8n/Dify など他言語の自動化向け。既定はループバック、リモートバインドには `--token`。 |
 | [`mcp`](docs/commands/mcp.md) | AI ツール統合用の MCP サーバーを起動 |
 | [`raw`](docs/commands/raw.md) | ドキュメントパートの生 XML を表示 |
 | [`raw-set`](docs/commands/raw.md) | XPath で生 XML を変更 |
@@ -620,6 +648,7 @@ cmd_op
 
 - **フォーマット別：**[Word](docs/reference/docx.md) · [Excel](docs/reference/xlsx.md) · [PowerPoint](docs/reference/pptx.md)
 - **全コマンド：**[docs/README.md](docs/README.md)
+- **Wiki:** [GitHub Wiki](https://github.com/karlmoriaty/office-command-operate/wiki) — クイックスタート、FAQ、アーキテクチャメモ
 - **ワークフロー：**[examples/](examples/) — Word、Excel、PowerPoint のコピー＆ペースト可能なスクリプト（出力ファイル付き）
 - **トラブルシューティング：**[よくあるエラーと解決策](docs/troubleshooting.md)
 - **エージェントガイド：**[SKILL.md](SKILL.md) — ドキュメントをナビゲートする決定木
@@ -632,13 +661,34 @@ cmd_op
 ./build.sh
 ```
 
+## ツール
+
+- **Rust ワークスペース**（[rust/README.md](rust/README.md)）— 依存なしのリリース検証（SHA256SUMS、CLI `--version` ゲート、数式適合コーパス）と、レンダリングエンジンなしで OOXML zip から直接 `inspect`、`text`、`verify`、`diff` に答える `cmd_op-ooxml`。
+- **[tools/envelope-check](tools/envelope-check/README.md)** — `--json` エンベロープ契約を検証するシナリオ駆動のブラックボックスランナー。CI が Linux と Windows で最新リリース成果物に対して実行します。
+- **[tools/capability-index](tools/capability-index/README.md)** — `schemas/help` から生成する型付きカタログ。整合性監査とドキュメントドリフト検査（`docs`）を備え、`docs/reference` の要素ツリーと、このガイドおよび `SKILL.md` で使われる `--prop` キーを対象にします。コミット済みカタログやガイドがスキーマからずれると CI が失敗します。
+
+## Glama に掲載
+
+[![cmd_op MCP server](https://glama.ai/mcp/servers/karlmoriaty/office-command-operate/badges/score.svg)](https://glama.ai/mcp/servers/karlmoriaty/office-command-operate)
+
+サーバーのツールと品質スコアを確認するか、[MCP Inspector](https://glama.ai/mcp/inspector) でオンライン試用できます。
+
+<a name="contributing"></a>
+
+## コントリビュート
+
+<p><sub>まだ早い段階で動きの速いプロジェクトです。手助けを歓迎します。</sub></p>
+
+- **バグを見つけた？** 実行したコマンドと `--json` 出力を添えて [Issue](https://github.com/karlmoriaty/office-command-operate/issues) を開いてください。たいていはそれで再現できます。
+- **開発したい？** [CONTRIBUTING.md](CONTRIBUTING.md) に構成、ビルド、テストの手順があります。
+- **共同メンテナンスしたい？** 週 2〜4 時間、モジュール不問の共同メンテナーを募集しています — [募集スレッド](https://github.com/karlmoriaty/office-command-operate/discussions/1) へ。
+
 ## ライセンス
 
 [Apache License 2.0](LICENSE) · © 2026 karlmoriaty
 
 バグ報告やコントリビューションは [GitHub Issues](https://github.com/karlmoriaty/office-command-operate/issues) まで歓迎します。
 
-共同メンテナーを募集しています。詳しくは [CONTRIBUTING.md](CONTRIBUTING.md) と[募集スレッド](https://github.com/karlmoriaty/office-command-operate/discussions/1) をご覧ください。
 
 ---
 

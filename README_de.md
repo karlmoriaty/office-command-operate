@@ -1,19 +1,11 @@
-<h1 align="center">cmd_op</h1>
-
-<p align="center"><sub>office-command-operate · <b>cmd_op</b></sub></p>
-
-<p align="center">
-  <b>Die Office-Suite, gebaut für KI-Agenten.</b><br/>
-  Word, Excel und PowerPoint aus einer eigenständigen Binärdatei erstellen, lesen und bearbeiten —<br/>
-  deterministisches JSON, eingebauter Renderer, kein Microsoft Office nötig.
-</p>
-
-<p align="center">
-  <b>1 Binärdatei</b> &nbsp;·&nbsp; <b>3 Formate</b> &nbsp;·&nbsp; <b>350+ Funktionen</b> &nbsp;·&nbsp; <b>0 Abhängigkeiten</b> &nbsp;·&nbsp; <b>überall JSON</b>
-</p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme-editorial-dark.svg">
+  <img src="assets/readme-editorial-light.svg" alt="cmd_op – Agenten sehen Office. Die Office-Suite für KI-Agenten: Word, Excel und PowerPoint aus einem Binary." width="100%">
+</picture>
 
 <p align="center">
   <a href="https://github.com/karlmoriaty/office-command-operate/releases"><img src="https://img.shields.io/github/v/release/karlmoriaty/office-command-operate?style=flat-square&label=release" alt="Release"></a>
+  <a href="https://github.com/karlmoriaty/office-command-operate/stargazers"><img src="https://img.shields.io/github/stars/karlmoriaty/office-command-operate?style=flat-square&label=stars" alt="Stars"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue?style=flat-square" alt="License"></a>
   <a href="https://www.npmjs.com/package/cmd_op"><img src="https://img.shields.io/npm/v/cmd_op?style=flat-square&label=npm" alt="npm"></a>
   <a href="https://pypi.org/project/cmd-op-sdk/"><img src="https://img.shields.io/pypi/v/cmd-op-sdk?style=flat-square&label=pypi" alt="PyPI"></a>
@@ -24,15 +16,7 @@
 <p align="center"><a href="README.md">English</a> · <b>Deutsch</b> · <a href="README_fr.md">Français</a> · <a href="README_zh.md">中文</a> · <a href="README_ja.md">日本語</a> · <a href="README_ko.md">한국어</a></p>
 
 <p align="center"><sub>
-<a href="#loop">Die Schleife</a> ·
-<a href="#quick-start">Schnellstart</a> ·
-<a href="#what-makes-it-different">Warum anders</a> ·
-<a href="#core-capabilities">Funktionen</a> ·
-<a href="#showcase">Showcase</a> ·
-<a href="#for-ai-agents">KI-Agenten</a> ·
-<a href="#sdks">SDKs</a> ·
-<a href="#command-reference">Befehle</a> ·
-<a href="#installation">Installieren</a>
+<a href="#showcase">Showcase</a> · <a href="#quick-start">Schnellstart</a> · <a href="#loop">Die Schleife</a> · <a href="#what-makes-it-different">Warum anders</a> · <a href="#core-capabilities">Funktionen</a> · <a href="#for-ai-agents">KI-Agenten</a> · <a href="#sdks">SDKs</a> · <a href="#command-reference">Befehle</a> · <a href="#installation">Installieren</a> · <a href="#contributing">Mitwirken</a>
 </sub></p>
 
 ---
@@ -41,21 +25,70 @@ cmd_op gibt jedem KI-Agenten volle Kontrolle über `.docx`, `.xlsx` und `.pptx` 
 
 > **Der Unterschied: Der Agent kann sehen.** Eine eingebaute, hochpräzise Rendering-Engine wandelt Dokumente in HTML und PNG um, sodass ein Agent seine eigene Ausgabe betrachten, einen überlaufenden Titel oder eine überlappende Form erkennen und korrigieren kann — damit schließt sich die Schleife *rendern → ansehen → korrigieren*, ohne dass ein Mensch dazwischen muss.
 
-<a name="loop"></a>
+## Ihr Einstieg
 
-## Die Schleife
+<table>
+<tr>
+<td width="33%" valign="top">
+<br/>
+<b>Agent bauen</b><br/>
+<sub>Hände und Augen verleihen. Eine Installation verdrahtet Binary, Skill-Datei und MCP in Claude Code, Cursor, Copilot und weitere.</sub><br/><br/>
+<a href="#for-ai-agents">Agent einrichten →</a>
+<br/><br/>
+</td>
+<td width="33%" valign="top">
+<br/>
+<b>Automatisierung schreiben</b><br/>
+<sub>Ein CLI für jedes Format, JSON rein und JSON raus. Als Skript, in der Pipe oder aus Python und Node.</sub><br/><br/>
+<a href="#quick-start">Schnellstart →</a> · <a href="#sdks">SDKs</a>
+<br/><br/>
+</td>
+<td width="33%" valign="top">
+<br/>
+<b>Einfach stöbern</b><br/>
+<sub>Sieh, was KI-Agenten damit schon bauen – Decks, Papers und Dashboards, ohne Vorlagen und ohne Handarbeit.</sub><br/><br/>
+<a href="#showcase">Showcase →</a>
+<br/><br/>
+</td>
+</tr>
+</table>
 
-```text
-agent ──writes JSON──▶ cmd_op ──renders──▶ HTML / PNG
-  ▲                    (1 binary)                  │
-  └────────── sees the result, fixes, retries ─────┘
-```
+---
 
-Jede andere Office-Bibliothek reicht dem Agenten eine blinde API. cmd_op gibt ihm Augen: `view html`, `view screenshot` und `watch` rendern das echte Layout, sodass Fehler vom Agenten selbst gefunden werden — in CI, in Docker, auf einem Server ohne Display.
+<a name="showcase"></a>
+
+<h2 align="center">Showcase</h2>
+
+<p align="center">Jedes unten gezeigte Dokument wurde vollständig von KI-Agenten über cmd_op erstellt —<br/>
+keine Vorlagen, keine manuelle Bearbeitung.</p>
+
+<p align="center"><b>Word</b></p>
+
+<table>
+<tr>
+<td width="33%"><img src="assets/showcase/word1.gif" alt="cmd_op wissenschaftliche Arbeit (Word)"></td>
+<td width="33%"><img src="assets/showcase/word2.gif" alt="cmd_op Projektvorschlag (Word)"></td>
+<td width="33%"><img src="assets/showcase/word3.gif" alt="cmd_op Jahresbericht (Word)"></td>
+</tr>
+</table>
+
+<p align="center"><b>Excel</b></p>
+
+<table>
+<tr>
+<td width="33%"><img src="assets/showcase/excel1.gif" alt="cmd_op Budgetverwaltung (Excel)"></td>
+<td width="33%"><img src="assets/showcase/excel2.gif" alt="cmd_op Notenverwaltung (Excel)"></td>
+<td width="33%"><img src="assets/showcase/excel3.gif" alt="cmd_op Verkaufs-Dashboard (Excel)"></td>
+</tr>
+</table>
+
+---
 
 <a name="quick-start"></a>
 
 ## Schnellstart
+
+<p><sub>In unter einer Minute vom leeren Ordner zum live gerenderten Dokument.</sub></p>
 
 ```bash
 # Linux
@@ -77,9 +110,25 @@ cmd_op add deck.pptx / --type slide --prop title="Hello, World!"
 
 Das ist die ganze Schleife. Jedes `add`, `set` oder `remove` aktualisiert die Vorschau in Echtzeit, sodass der Browser zur Feedback-Oberfläche wird.
 
+<a name="loop"></a>
+
+## Die Schleife
+
+<p><sub>Rendern → ansehen → korrigieren, ohne einen Menschen dazwischen.</sub></p>
+
+<p align="center">
+  <img src="assets/readme-loop.png" alt="Die Schleife: Der Agent schreibt JSON, cmd_op rendert HTML oder PNG, der Agent prüft das Ergebnis und korrigiert, bis es passt" width="100%">
+</p>
+
+Jede andere Office-Bibliothek reicht dem Agenten eine blinde API. cmd_op gibt ihm Augen: `view html`, `view screenshot` und `watch` rendern das echte Layout, sodass Fehler vom Agenten selbst gefunden werden — in CI, in Docker, auf einem Server ohne Display.
+
+---
+
 <a name="what-makes-it-different"></a>
 
 ## Was es anders macht
+
+<p><sub>Sechs Ideen, die aus einer blinden Bibliothek eine Rückkopplungsschleife machen.</sub></p>
 
 <table>
 <tr>
@@ -124,6 +173,8 @@ Alles Folgende ist ein Detail dieser sechs Ideen.
 
 ## Kernfunktionen
 
+<p><sub>Die Details hinter dem Versprechen – alles im einen Binary.</sub></p>
+
 ### Rendering-Engine — die Augen des Agenten
 
 Ein von Grund auf gebauter, hochpräziser HTML-Renderer ist in der Binärdatei enthalten. Er deckt Formen, Diagramme (Trendlinien, Fehlerbalken, Wasserfall, Candlestick, Sparklines), Formeln (OMML → LaTeX, gerendert mit KaTeX), 3D-`.glb`-Modelle über Three.js, Morph-Übergänge, Folienzoom und Formeffekte ab. PNG-Screenshots pro Seite entstehen, indem das gerenderte HTML durch einen Headless-Browser geschickt wird.
@@ -135,6 +186,30 @@ cmd_op watch deck.pptx                             # http://localhost:26315
 ```
 
 > Ohne Visualisierung fliegt ein Agent, der Folien erzeugt, blind — er kann das DOM lesen, aber nicht erkennen, ob der Titel überläuft oder zwei Formen sich überlappen. Weil das Rendering eingebaut ist, funktioniert die Schleife in CI, in Docker und auf einem Server ohne Display.
+
+### PDF, diff und eine lokale HTTP-API
+
+Drei Ausgabewege auf derselben Engine:
+
+```bash
+# PDF / Druck: eingebaut (Chrome/Edge), ein installiertes Exporter-Plugin hat Vorrang
+cmd_op view deck.pptx pdf -o deck.pdf      # foliengenaue 13,33×7,5-in-Seiten
+cmd_op view report.docx pdf -o report.pdf  # Seitengröße des ersten Abschnitts
+
+# Dokumentvergleich: zeilenweise, nach Format gegliedert
+cmd_op diff v1.docx v2.docx                # Exit 0 identisch, 1 geändert
+cmd_op diff old.xlsx new.xlsx --json       # {format, identical, added, removed, sections[]}
+
+# HTTP-API für SDKs / Workflow-Tools
+cmd_op serve --port 26316
+curl -s localhost:26316/healthz
+curl -s -X POST localhost:26316/v1/exec \
+  -d '{"args":["view","deck.pptx","stats"]}'   # -> {exit,stdout,stderr}
+```
+
+Der PDF-Export druckt exakt die HTML-Vorschau (ausgeblendete Seitenleisten, eine Seite pro Folie/Tabelle, `print-color-adjust: exact`) – was du siehst, landet auf Papier. `diff` vergleicht dasselbe Textmodell wie `view text`, mit xlsx-Zeilen und pptx-Folien als benannte Abschnitte.
+
+`serve` ist eine **lokale Integrationsfläche**, kein Produktionsserver: standardmäßig nur Loopback, eine Befehlsausführung zur Zeit, reines HTTP ohne TLS oder Rate-Limiting – jeder Aufrufer, der den Port erreicht, kann jeden Einzelbefehl ausführen. Auf derselben Maschine halten; für Fernzugriff einen Reverse-Proxy mit TLS und Auth davorsetzen (siehe [`docs/commands/serve.md`](docs/commands/serve.md)).
 
 ### Formel- und Pivot-Engine
 
@@ -273,55 +348,6 @@ Volle [i18n- & RTL-Unterstützung](docs/i18n.md) (Font-Slots pro Schrift, BCP-47
 </details>
 
 ---
-
-<a name="showcase"></a>
-
-<h2 align="center">Showcase</h2>
-
-<p align="center">Jedes unten gezeigte Dokument wurde vollständig von KI-Agenten über cmd_op erstellt —<br/>
-keine Vorlagen, keine manuelle Bearbeitung.</p>
-
-<p align="center"><b>PowerPoint</b></p>
-
-<table>
-<tr>
-<td width="33%"><img src="assets/designwhatmovesyou.gif" alt="cmd_op Design-Präsentation (PowerPoint)"></td>
-<td width="33%"><img src="assets/horizon.gif" alt="cmd_op Business-Präsentation (PowerPoint)"></td>
-<td width="33%"><img src="assets/efforless.gif" alt="cmd_op Tech-Präsentation (PowerPoint)"></td>
-</tr>
-<tr>
-<td width="33%"><img src="assets/blackhole.gif" alt="cmd_op Weltraum-Präsentation (PowerPoint)"></td>
-<td width="33%"><img src="assets/first-ppt-gaming.gif" alt="cmd_op Gaming-Präsentation (PowerPoint)"></td>
-<td width="33%"><img src="assets/shiba.gif" alt="cmd_op Kreativ-Präsentation (PowerPoint)"></td>
-</tr>
-</table>
-
-<details>
-<summary><strong>Mehr Beispiele — Word-Dokumente und Excel-Tabellen</strong></summary>
-
-<br/>
-
-<p align="center"><strong>Word</strong></p>
-
-<table>
-<tr>
-<td width="33%"><img src="assets/showcase/word1.gif" alt="cmd_op wissenschaftliche Arbeit (Word)"></td>
-<td width="33%"><img src="assets/showcase/word2.gif" alt="cmd_op Projektvorschlag (Word)"></td>
-<td width="33%"><img src="assets/showcase/word3.gif" alt="cmd_op Jahresbericht (Word)"></td>
-</tr>
-</table>
-
-<p align="center"><strong>Excel</strong></p>
-
-<table>
-<tr>
-<td width="33%"><img src="assets/showcase/excel1.gif" alt="cmd_op Budgetverwaltung (Excel)"></td>
-<td width="33%"><img src="assets/showcase/excel2.gif" alt="cmd_op Notenverwaltung (Excel)"></td>
-<td width="33%"><img src="assets/showcase/excel3.gif" alt="cmd_op Verkaufs-Dashboard (Excel)"></td>
-</tr>
-</table>
-
-</details>
 
 <a name="for-ai-agents"></a>
 
@@ -530,7 +556,8 @@ cmd_op --help                     # vollständige Übersicht
 | Befehl | Beschreibung |
 |--------|--------------|
 | [`create`](docs/commands/create.md) | Erstellt ein leeres .docx, .xlsx oder .pptx (Typ aus der Endung) |
-| [`view`](docs/commands/view.md) | Inhalt anzeigen (Modi: `outline`, `text`, `annotated`, `stats` (`--page-count`), `issues`, `html`, `svg`, `screenshot`, `pdf` (über Exporter-Plugin), `forms` (über Format-Handler-Plugin)). docx unterstützt `--render auto\|native\|html`. |
+| [`view`](docs/commands/view.md) | Inhalt anzeigen (Modi: `outline`, `text`, `annotated`, `stats` (`--page-count`), `issues`, `html`, `svg`, `screenshot`, `pdf`, `forms` (über Format-Handler-Plugin)). docx unterstützt `--render auto\|native\|html`. PDF nutzt ein Exporter-Plugin, wenn installiert, sonst die eingebaute HTML → Chrome/Edge-Druckpipeline. |
+| [`diff`](docs/commands/diff.md) | Vergleicht zwei Dokumente zeilenweise (docx-Absätze, xlsx-Zeilen, pptx-Folientext). Exit 0 = identisch, 1 = Unterschiede, 2 = Fehler; `--json` liefert strukturierte Änderungen. |
 | [`load_skill`](docs/commands/skills.md) | Gibt eingebetteten SKILL.md-Inhalt für einen spezialisierten Skill aus (ohne Installation) |
 | [`get`](docs/commands/get.md) | Element und Kinder abrufen (`--depth N`, `--json`) |
 | [`query`](docs/commands/query.md) | CSS-ähnliche Abfrage mit booleschen `and`/`or`, zeilenweise nach Spaltenname (`row[Salary>5000]`), `--find`-Flag |
@@ -547,6 +574,7 @@ cmd_op --help                     # vollständige Übersicht
 | [`plugins`](docs/commands/plugins.md) | Installierte Plugins auflisten / inspizieren / linten (Erweiterung auf `.doc`, `.hwpx`, `.pdf`-Export über dump-reader / exporter / format-handler) |
 | [`merge`](docs/commands/merge.md) | Template-Merge — `{{key}}`-Platzhalter durch JSON-Daten ersetzen |
 | [`watch`](docs/commands/watch.md) | Live-HTML-Vorschau im Browser mit Auto-Refresh |
+| [`serve`](docs/commands/serve.md) | Lokale HTTP-API (`GET /healthz`, `POST /v1/exec`) für SDKs, n8n/Dify und Automatisierung in anderen Sprachen. Standardmäßig Loopback; `--token` für Remote-Bindings. |
 | [`mcp`](docs/commands/mcp.md) | MCP-Server für die Integration in KI-Tools starten |
 | [`raw`](docs/commands/raw.md) | Rohes XML eines Dokumentteils anzeigen |
 | [`raw-set`](docs/commands/raw.md) | Rohes XML per XPath ändern |
@@ -620,6 +648,7 @@ cmd_op
 
 - **Nach Format:** [Word](docs/reference/docx.md) · [Excel](docs/reference/xlsx.md) · [PowerPoint](docs/reference/pptx.md)
 - **Alle Befehle:** [docs/README.md](docs/README.md)
+- **Wiki:** [GitHub Wiki](https://github.com/karlmoriaty/office-command-operate/wiki) – Schnellstart, FAQ und Architekturhinweise
 - **Workflows:** [examples/](examples/) — Copy-Paste-Skripte für Word, Excel und PowerPoint, inklusive Ausgabedateien
 - **Fehlerbehebung:** [häufige Fehler und Lösungen](docs/troubleshooting.md)
 - **Agenten-Leitfaden:** [SKILL.md](SKILL.md) — Entscheidungsbaum zum Navigieren durch die Doku
@@ -632,13 +661,34 @@ Zur Kompilierung wird nur das [.NET 10 SDK](https://dotnet.microsoft.com/downloa
 ./build.sh
 ```
 
+## Tooling
+
+- **Rust-Workspace** ([rust/README.md](rust/README.md)) – Release-Prüfungen ohne Abhängigkeiten (SHA256SUMS, CLI-`--version`-Gate, Konformitätskorpus für Formeln) plus `cmd_op-ooxml`, ein Paketinspektor, der `inspect`, `text`, `verify` und `diff` direkt aus dem OOXML-Zip beantwortet, ohne Rendering-Engine.
+- **[tools/envelope-check](tools/envelope-check/README.md)** – szenariogesteuerter Black-Box-Runner für den `--json`-Envelope-Vertrag; CI prüft damit das neueste Release-Artefakt unter Linux und Windows.
+- **[tools/capability-index](tools/capability-index/README.md)** – typisierter Katalog aus `schemas/help` mit Konsistenzaudit und Dokumentations-Driftprüfung (`docs`) für die Elementbäume in `docs/reference` und die in dieser Anleitung und `SKILL.md` verwendeten `--prop`-Schlüssel; CI schlägt fehl, sobald Katalog oder Anleitung von den Schemas abweichen.
+
+## Gelistet auf Glama
+
+[![cmd_op MCP server](https://glama.ai/mcp/servers/karlmoriaty/office-command-operate/badges/score.svg)](https://glama.ai/mcp/servers/karlmoriaty/office-command-operate)
+
+Werkzeuge und Qualitätsbewertung des Servers ansehen oder im [MCP Inspector](https://glama.ai/mcp/inspector) direkt testen.
+
+<a name="contributing"></a>
+
+## Mitwirken
+
+<p><sub>Frühes Projekt, schnelle Entwicklung – Hilfe ist willkommen.</sub></p>
+
+- **Bug gefunden?** Öffne ein [Issue](https://github.com/karlmoriaty/office-command-operate/issues) mit dem ausgeführten Befehl und seiner `--json`-Ausgabe; das reicht meist zum Reproduzieren.
+- **Lust zu bauen?** [CONTRIBUTING.md](CONTRIBUTING.md) beschreibt Aufbau, Build und Tests.
+- **Lust auf Co-Maintainer?** Das Projekt sucht Co-Maintainer mit 2–4 h/Woche, Modul egal – im [Co-Maintainer-Thread](https://github.com/karlmoriaty/office-command-operate/discussions/1) melden.
+
 ## Lizenz
 
 [Apache License 2.0](LICENSE) · © 2026 karlmoriaty
 
 Fehlerberichte und Beiträge sind willkommen unter [GitHub Issues](https://github.com/karlmoriaty/office-command-operate/issues).
 
-Das Projekt sucht Co-Maintainer — siehe [CONTRIBUTING.md](CONTRIBUTING.md) und den [Co-Maintainer-Thread](https://github.com/karlmoriaty/office-command-operate/discussions/1).
 
 ---
 

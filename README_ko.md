@@ -1,19 +1,11 @@
-<h1 align="center">cmd_op</h1>
-
-<p align="center"><sub>office-command-operate · <b>cmd_op</b></sub></p>
-
-<p align="center">
-  <b>AI 에이전트를 위해 만들어진 Office 스위트.</b><br/>
-  하나의 자체 완결형 바이너리로 Word, Excel, PowerPoint를 생성·읽기·편집 —<br/>
-  결정론적 JSON, 내장 렌더러, Microsoft Office 불필요.
-</p>
-
-<p align="center">
-  <b>바이너리 1개</b> &nbsp;·&nbsp; <b>3가지 형식</b> &nbsp;·&nbsp; <b>350+ 함수</b> &nbsp;·&nbsp; <b>의존성 0</b> &nbsp;·&nbsp; <b>전부 JSON</b>
-</p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme-editorial-dark.svg">
+  <img src="assets/readme-editorial-light.svg" alt="cmd_op — 에이전트가 Office를 보게 합니다. AI 에이전트를 위한 Office 제품군: Word, Excel, PowerPoint를 하나의 바이너리로." width="100%">
+</picture>
 
 <p align="center">
   <a href="https://github.com/karlmoriaty/office-command-operate/releases"><img src="https://img.shields.io/github/v/release/karlmoriaty/office-command-operate?style=flat-square&label=release" alt="Release"></a>
+  <a href="https://github.com/karlmoriaty/office-command-operate/stargazers"><img src="https://img.shields.io/github/stars/karlmoriaty/office-command-operate?style=flat-square&label=stars" alt="Stars"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue?style=flat-square" alt="License"></a>
   <a href="https://www.npmjs.com/package/cmd_op"><img src="https://img.shields.io/npm/v/cmd_op?style=flat-square&label=npm" alt="npm"></a>
   <a href="https://pypi.org/project/cmd-op-sdk/"><img src="https://img.shields.io/pypi/v/cmd-op-sdk?style=flat-square&label=pypi" alt="PyPI"></a>
@@ -24,15 +16,7 @@
 <p align="center"><a href="README.md">English</a> · <a href="README_de.md">Deutsch</a> · <a href="README_fr.md">Français</a> · <a href="README_zh.md">中文</a> · <a href="README_ja.md">日本語</a> · <b>한국어</b></p>
 
 <p align="center"><sub>
-<a href="#loop">루프</a> ·
-<a href="#quick-start">빠른 시작</a> ·
-<a href="#what-makes-it-different">차별점</a> ·
-<a href="#core-capabilities">핵심 기능</a> ·
-<a href="#showcase">쇼케이스</a> ·
-<a href="#for-ai-agents">AI 에이전트용</a> ·
-<a href="#sdks">SDK</a> ·
-<a href="#command-reference">명령어</a> ·
-<a href="#installation">설치</a>
+<a href="#showcase">쇼케이스</a> · <a href="#quick-start">빠른 시작</a> · <a href="#loop">루프</a> · <a href="#what-makes-it-different">차별점</a> · <a href="#core-capabilities">핵심 기능</a> · <a href="#for-ai-agents">AI 에이전트용</a> · <a href="#sdks">SDK</a> · <a href="#command-reference">명령어</a> · <a href="#installation">설치</a> · <a href="#contributing">기여하기</a>
 </sub></p>
 
 ---
@@ -41,21 +25,70 @@ cmd_op은 채팅에서든, 스크립트에서든, 다른 프로그램에서든 �
 
 > **가장 큰 차이는 에이전트가 "볼 수 있다"는 점입니다.** 내장 고충실도 렌더링 엔진이 문서를 HTML과 PNG로 변환하므로, 에이전트는 자신의 출력을 보고 넘친 제목이나 겹친 도형을 찾아 수정할 수 있습니다 — 사람의 개입 없이 *렌더링 → 보기 → 수정* 루프를 닫습니다.
 
-<a name="loop"></a>
+## 시작 경로 선택
 
-## 루프
+<table>
+<tr>
+<td width="33%" valign="top">
+<br/>
+<b>에이전트 구축</b><br/>
+<sub>손과 눈을 달아 주세요. 한 번 설치로 바이너리, 스킬 파일, MCP를 Claude Code, Cursor, Copilot 등에 연결합니다.</sub><br/><br/>
+<a href="#for-ai-agents">에이전트 설정 →</a>
+<br/><br/>
+</td>
+<td width="33%" valign="top">
+<br/>
+<b>자동화 작성</b><br/>
+<sub>모든 형식을 하나의 CLI로. JSON을 넣고 JSON을 받습니다. 스크립트, 파이프, Python/Node 어디서든.</sub><br/><br/>
+<a href="#quick-start">빠른 시작 →</a> · <a href="#sdks">SDK</a>
+<br/><br/>
+</td>
+<td width="33%" valign="top">
+<br/>
+<b>둘러보기</b><br/>
+<sub>AI 에이전트가 이미 만들어 내는 결과물을 보세요. 슬라이드, 논문, 대시보드까지. 템플릿도 수작업도 없습니다.</sub><br/><br/>
+<a href="#showcase">쇼케이스 →</a>
+<br/><br/>
+</td>
+</tr>
+</table>
 
-```text
-agent ──writes JSON──▶ cmd_op ──renders──▶ HTML / PNG
-  ▲                    (1 binary)                  │
-  └────────── sees the result, fixes, retries ─────┘
-```
+---
 
-다른 모든 Office 라이브러리는 에이전트에게 "눈먼" API를 건넵니다. cmd_op은 눈을 줍니다. `view html`, `view screenshot`, `watch`가 실제 레이아웃을 렌더링하므로 실수는 에이전트 스스로 발견합니다 — CI에서도, Docker에서도, 디스플레이 없는 서버에서도.
+<a name="showcase"></a>
+
+<h2 align="center">쇼케이스</h2>
+
+<p align="center">아래 문서는 모두 AI 에이전트가 cmd_op을 통해 완전 자동으로 생성했습니다 —<br/>
+템플릿 없음, 수동 편집 없음.</p>
+
+<p align="center"><b>Word</b></p>
+
+<table>
+<tr>
+<td width="33%"><img src="assets/showcase/word1.gif" alt="cmd_op 학술 논문 (Word)"></td>
+<td width="33%"><img src="assets/showcase/word2.gif" alt="cmd_op 프로젝트 제안서 (Word)"></td>
+<td width="33%"><img src="assets/showcase/word3.gif" alt="cmd_op 연간 보고서 (Word)"></td>
+</tr>
+</table>
+
+<p align="center"><b>Excel</b></p>
+
+<table>
+<tr>
+<td width="33%"><img src="assets/showcase/excel1.gif" alt="cmd_op 예산 관리 (Excel)"></td>
+<td width="33%"><img src="assets/showcase/excel2.gif" alt="cmd_op 성적 관리 (Excel)"></td>
+<td width="33%"><img src="assets/showcase/excel3.gif" alt="cmd_op 매출 대시보드 (Excel)"></td>
+</tr>
+</table>
+
+---
 
 <a name="quick-start"></a>
 
 ## 빠른 시작
+
+<p><sub>1분 안에 빈 상태에서 실시간 미리보기 문서까지.</sub></p>
 
 ```bash
 # Linux
@@ -77,9 +110,25 @@ cmd_op add deck.pptx / --type slide --prop title="Hello, World!"
 
 루프는 이게 전부입니다. `add`, `set`, `remove` 마다 미리보기가 실시간으로 갱신되어 브라우저가 피드백 창이 됩니다.
 
+<a name="loop"></a>
+
+## 루프
+
+<p><sub>렌더링 → 확인 → 수정, 사람 없이 이어집니다.</sub></p>
+
+<p align="center">
+  <img src="assets/readme-loop.png" alt="루프: 에이전트가 JSON을 쓰고, cmd_op가 HTML/PNG로 렌더링하며, 에이전트가 결과를 확인해 통과할 때까지 고칩니다" width="100%">
+</p>
+
+다른 모든 Office 라이브러리는 에이전트에게 "눈먼" API를 건넵니다. cmd_op은 눈을 줍니다. `view html`, `view screenshot`, `watch`가 실제 레이아웃을 렌더링하므로 실수는 에이전트 스스로 발견합니다 — CI에서도, Docker에서도, 디스플레이 없는 서버에서도.
+
+---
+
 <a name="what-makes-it-different"></a>
 
 ## 차별점
+
+<p><sub>보지 못하는 라이브러리를 피드백 루프로 바꾸는 여섯 가지 아이디어.</sub></p>
 
 <table>
 <tr>
@@ -124,6 +173,8 @@ cmd_op add deck.pptx / --type slide --prop title="Hello, World!"
 
 ## 핵심 기능
 
+<p><sub>슬로건 뒤의 디테일 — 모두 하나의 바이너리에 들어 있습니다.</sub></p>
+
 ### 렌더링 엔진 — 에이전트의 "눈"
 
 처음부터 구현한 고충실도 HTML 렌더러가 바이너리에 내장되어 있습니다. 도형, 차트(추세선, 오차 막대, 워터폴, 캔들스틱, 스파크라인), 수식(OMML → LaTeX, KaTeX로 렌더링), Three.js로 렌더링되는 3D `.glb` 모델, 모프 전환, 슬라이드 줌, 도형 효과를 지원합니다. 페이지별 PNG 스크린샷은 렌더링된 HTML을 헤드리스 브라우저에 넘겨 생성됩니다.
@@ -135,6 +186,30 @@ cmd_op watch deck.pptx                             # http://localhost:26315
 ```
 
 > 시각화가 없으면 슬라이드를 만드는 에이전트는 눈먼 채로 나는 것과 같습니다 — DOM은 읽을 수 있지만 제목이 넘쳤는지, 두 도형이 겹쳤는지는 판단할 수 없습니다. 렌더링이 바이너리에 내장되어 있어 이 루프는 CI, Docker, 디스플레이 없는 서버에서도 작동합니다.
+
+### PDF, diff, 로컬 HTTP API
+
+같은 엔진 위의 세 가지 전달 표면:
+
+```bash
+# PDF / 인쇄: 내장(Chrome/Edge), 내보내기 플러그인이 있으면 우선
+cmd_op view deck.pptx pdf -o deck.pdf      # 슬라이드 원본 13.33×7.5in 페이지
+cmd_op view report.docx pdf -o report.pdf  # 첫 섹션 용지 크기
+
+# 문서 비교: 형식별 섹션으로 나눠 줄 단위 비교
+cmd_op diff v1.docx v2.docx                # 종료 코드 0 동일, 1 변경
+cmd_op diff old.xlsx new.xlsx --json       # {format, identical, added, removed, sections[]}
+
+# SDK / 워크플로 도구용 HTTP API
+cmd_op serve --port 26316
+curl -s localhost:26316/healthz
+curl -s -X POST localhost:26316/v1/exec \
+  -d '{"args":["view","deck.pptx","stats"]}'   # -> {exit,stdout,stderr}
+```
+
+PDF 내보내기는 HTML 미리보기를 그대로 인쇄합니다(사이드바 숨김, 시트/슬라이드당 한 페이지, `print-color-adjust: exact`). 보이는 그대로 종이에 나옵니다. `diff`는 `view text`와 같은 텍스트 모델을 비교하며 xlsx 행과 pptx 슬라이드를 이름 있는 섹션으로 다룹니다.
+
+`serve`는 **로컬 통합 표면**이지 프로덕션 서버가 아닙니다. 기본은 루프백 전용, 한 번에 한 명령, TLS와 속도 제한이 없는 평문 HTTP이며, 포트에 닿는 호출자는 누구나 임의의 일회성 CLI 명령을 실행할 수 있습니다. 같은 머신에서 쓰고, 원격 접근에는 TLS와 인증을 갖춘 리버스 프록시를 앞에 두세요([`docs/commands/serve.md`](docs/commands/serve.md)).
 
 ### 수식 & 피벗 엔진
 
@@ -273,55 +348,6 @@ cmd_op raw-set report.docx document \
 </details>
 
 ---
-
-<a name="showcase"></a>
-
-<h2 align="center">쇼케이스</h2>
-
-<p align="center">아래 문서는 모두 AI 에이전트가 cmd_op을 통해 완전 자동으로 생성했습니다 —<br/>
-템플릿 없음, 수동 편집 없음.</p>
-
-<p align="center"><b>PowerPoint</b></p>
-
-<table>
-<tr>
-<td width="33%"><img src="assets/designwhatmovesyou.gif" alt="cmd_op 디자인 프레젠테이션 (PowerPoint)"></td>
-<td width="33%"><img src="assets/horizon.gif" alt="cmd_op 비즈니스 프레젠테이션 (PowerPoint)"></td>
-<td width="33%"><img src="assets/efforless.gif" alt="cmd_op 테크 프레젠테이션 (PowerPoint)"></td>
-</tr>
-<tr>
-<td width="33%"><img src="assets/blackhole.gif" alt="cmd_op 우주 프레젠테이션 (PowerPoint)"></td>
-<td width="33%"><img src="assets/first-ppt-gaming.gif" alt="cmd_op 게임 프레젠테이션 (PowerPoint)"></td>
-<td width="33%"><img src="assets/shiba.gif" alt="cmd_op 크리에이티브 프레젠테이션 (PowerPoint)"></td>
-</tr>
-</table>
-
-<details>
-<summary><strong>더 많은 예시 — Word 문서와 Excel 스프레드시트</strong></summary>
-
-<br/>
-
-<p align="center"><strong>Word</strong></p>
-
-<table>
-<tr>
-<td width="33%"><img src="assets/showcase/word1.gif" alt="cmd_op 학술 논문 (Word)"></td>
-<td width="33%"><img src="assets/showcase/word2.gif" alt="cmd_op 프로젝트 제안서 (Word)"></td>
-<td width="33%"><img src="assets/showcase/word3.gif" alt="cmd_op 연간 보고서 (Word)"></td>
-</tr>
-</table>
-
-<p align="center"><strong>Excel</strong></p>
-
-<table>
-<tr>
-<td width="33%"><img src="assets/showcase/excel1.gif" alt="cmd_op 예산 관리 (Excel)"></td>
-<td width="33%"><img src="assets/showcase/excel2.gif" alt="cmd_op 성적 관리 (Excel)"></td>
-<td width="33%"><img src="assets/showcase/excel3.gif" alt="cmd_op 매출 대시보드 (Excel)"></td>
-</tr>
-</table>
-
-</details>
 
 <a name="for-ai-agents"></a>
 
@@ -530,7 +556,8 @@ cmd_op --help                     # 전체 개요
 | 명령어 | 설명 |
 |--------|------|
 | [`create`](docs/commands/create.md) | 빈 .docx, .xlsx, .pptx 생성(확장자로 유형 결정) |
-| [`view`](docs/commands/view.md) | 콘텐츠 보기(모드: `outline`, `text`, `annotated`, `stats`(`--page-count`), `issues`, `html`, `svg`, `screenshot`, `pdf`(exporter 플러그인 경유), `forms`(format-handler 플러그인 경유)). docx는 `--render auto\|native\|html` 지원. |
+| [`view`](docs/commands/view.md) | 콘텐츠 보기(모드: `outline`, `text`, `annotated`, `stats`(`--page-count`), `issues`, `html`, `svg`, `screenshot`, `pdf`, `forms`(format-handler 플러그인 경유)). docx는 `--render auto\|native\|html` 지원. PDF는 내보내기 플러그인이 있으면 그것을 쓰고, 없으면 내장 HTML → Chrome/Edge 인쇄 파이프라인을 사용합니다. |
+| [`diff`](docs/commands/diff.md) | 두 문서를 줄 단위로 비교합니다(docx 문단, xlsx 행, pptx 슬라이드 텍스트). 종료 코드 0 = 동일, 1 = 차이, 2 = 오류. `--json`으로 구조화된 변경을 반환합니다. |
 | [`load_skill`](docs/commands/skills.md) | 특수 스킬의 내장 SKILL.md 내용 출력(설치 불필요) |
 | [`get`](docs/commands/get.md) | 요소와 하위 요소 가져오기(`--depth N`, `--json`) |
 | [`query`](docs/commands/query.md) | CSS 스타일 쿼리, 불리언 `and`/`or`, 행의 열 이름 지정(`row[Salary>5000]`), `--find` 플래그 |
@@ -547,6 +574,7 @@ cmd_op --help                     # 전체 개요
 | [`plugins`](docs/commands/plugins.md) | 설치된 플러그인 목록 / 검사 / 린트(dump-reader / exporter / format-handler로 `.doc`, `.hwpx`, `.pdf` 내보내기 확장) |
 | [`merge`](docs/commands/merge.md) | 템플릿 병합 — `{{key}}` 자리표시자를 JSON 데이터로 교체 |
 | [`watch`](docs/commands/watch.md) | 브라우저에서 라이브 HTML 미리보기, 자동 새로고침 |
+| [`serve`](docs/commands/serve.md) | 로컬 HTTP API(`GET /healthz`, `POST /v1/exec`). SDK, n8n/Dify 및 다른 언어 자동화용. 기본 루프백, 원격 바인딩에는 `--token`. |
 | [`mcp`](docs/commands/mcp.md) | AI 도구 통합용 MCP 서버 시작 |
 | [`raw`](docs/commands/raw.md) | 문서 파트의 원시 XML 보기 |
 | [`raw-set`](docs/commands/raw.md) | XPath로 원시 XML 수정 |
@@ -620,6 +648,7 @@ cmd_op
 
 - **형식별:** [Word](docs/reference/docx.md) · [Excel](docs/reference/xlsx.md) · [PowerPoint](docs/reference/pptx.md)
 - **모든 명령어:** [docs/README.md](docs/README.md)
+- **Wiki:** [GitHub Wiki](https://github.com/karlmoriaty/office-command-operate/wiki) — 빠른 시작, FAQ, 아키텍처 노트
 - **워크플로:** [examples/](examples/) — Word, Excel, PowerPoint용 복사 가능한 스크립트와 출력 파일
 - **문제 해결:** [자주 발생하는 오류와 해결책](docs/troubleshooting.md)
 - **에이전트 가이드:** [SKILL.md](SKILL.md) — 문서를 탐색하는 결정 트리
@@ -632,13 +661,34 @@ cmd_op
 ./build.sh
 ```
 
+## 도구
+
+- **Rust 워크스페이스**([rust/README.md](rust/README.md)) — 의존성 없는 릴리스 검증(SHA256SUMS, CLI `--version` 게이트, 수식 적합성 코퍼스)과, 렌더링 엔진 없이 OOXML zip에서 바로 `inspect`, `text`, `verify`, `diff`에 답하는 `cmd_op-ooxml`.
+- **[tools/envelope-check](tools/envelope-check/README.md)** — `--json` 엔벨로프 계약을 검증하는 시나리오 기반 블랙박스 러너. CI가 Linux와 Windows에서 최신 릴리스 산출물로 실행합니다.
+- **[tools/capability-index](tools/capability-index/README.md)** — `schemas/help`에서 생성하는 타입 카탈로그. 일관성 감사와 문서 드리프트 검사(`docs`)를 갖추고 `docs/reference` 요소 트리와 이 가이드 및 `SKILL.md`의 `--prop` 키를 다룹니다. 커밋된 카탈로그나 가이드가 스키마와 어긋나면 CI가 실패합니다.
+
+## Glama에 등록됨
+
+[![cmd_op MCP server](https://glama.ai/mcp/servers/karlmoriaty/office-command-operate/badges/score.svg)](https://glama.ai/mcp/servers/karlmoriaty/office-command-operate)
+
+서버의 도구와 품질 점수를 살펴보거나 [MCP Inspector](https://glama.ai/mcp/inspector)에서 온라인으로 시험해 보세요.
+
+<a name="contributing"></a>
+
+## 기여하기
+
+<p><sub>이제 막 시작해 빠르게 움직이는 프로젝트입니다. 도움을 환영합니다.</sub></p>
+
+- **버그를 찾았나요?** 실행한 명령과 `--json` 출력을 붙여 [이슈](https://github.com/karlmoriaty/office-command-operate/issues)를 열어 주세요. 대개 그것만으로 재현됩니다.
+- **직접 만들고 싶나요?** [CONTRIBUTING.md](CONTRIBUTING.md)에 구조, 빌드, 테스트 방법이 있습니다.
+- **공동 유지보수를 원하나요?** 주 2–4시간, 모듈 무관하게 공동 유지보수를 찾고 있습니다 — [모집 스레드](https://github.com/karlmoriaty/office-command-operate/discussions/1)로 오세요.
+
 ## 라이선스
 
 [Apache License 2.0](LICENSE) · © 2026 karlmoriaty
 
 버그 리포트와 기여는 [GitHub Issues](https://github.com/karlmoriaty/office-command-operate/issues)에서 환영합니다.
 
-공동 메인테이너를 모집하고 있습니다. 자세한 내용은 [CONTRIBUTING.md](CONTRIBUTING.md)와 [모집 스레드](https://github.com/karlmoriaty/office-command-operate/discussions/1)를 참고하세요.
 
 ---
 
