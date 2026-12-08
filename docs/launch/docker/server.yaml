@@ -1,0 +1,24 @@
+# Draft entry for the Docker MCP Catalog registry (docker/mcp-registry).
+# Confirm the schema against that repo's CONTRIBUTING before opening a PR.
+name: cmd-op
+image: ghcr.io/karlmoriaty/cmd-op:1.3.4
+type: server
+meta:
+  category: productivity
+  tags:
+    - office
+    - docx
+    - xlsx
+    - pptx
+    - ai-agents
+about:
+  title: cmd_op
+  description: The Office suite built for AI agents. Create, read, and edit Word,
+    Excel, and PowerPoint from one self-contained binary with deterministic JSON,
+    stable document paths, built-in HTML/PNG rendering, and 350+ Excel functions
+    evaluated on write.
+  icon: https://raw.githubusercontent.com/karlmoriaty/office-command-operate/main/assets/readme-hero.png
+source:
+  project: https://github.com/karlmoriaty/office-command-operate
+run:
+  command: mcp

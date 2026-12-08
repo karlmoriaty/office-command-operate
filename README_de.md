@@ -621,6 +621,7 @@ irm https://raw.githubusercontent.com/karlmoriaty/office-command-operate/main/in
 
 ```bash
 npm install -g cmd_op   # Linux / Windows — lädt die native Binärdatei
+scoop bucket add cmd_op https://github.com/karlmoriaty/scoop-bucket
 scoop install cmd_op                # Windows
 ```
 
