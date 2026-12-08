@@ -18,7 +18,7 @@
 
 按优先级排序：
 
-1. **winget PR**：等 bot 校验后，若提示 Microsoft CLA，点击 PR 页面的 CLA 链接用 `karlmoriaty` 账号签署一次即可；后续由合并流程完成。
+1. **winget PR**：bot 已提示需要签署 Microsoft CLA——在 PR 里回复一行 `@microsoft-github-policy-service agree`（个人贡献者标准做法）即可，无需打开网页。之后等 Validation Pipeline 通过、由审核合并。
 2. **awesome-mcp-servers #21716**：已 open 4 天。若 bot 无新评论，可在 PR 下礼貌 ping 一句（文案：`Hi! Just checking whether anything else is needed from my side for this entry.`）。合并后把 `docs/launch/mcp-directories.md` 的状态改成 Live。
 3. **Product Hunt**：用 copy-en.md 的 Product Hunt 段落，图库顺序已给出（`readme-loop.png` → `first-ppt-gaming.gif` → `excel3.gif` → `word1.gif` → `move.gif`）。建议周二/周三 00:01 PT 上线，全天回复评论。
 4. **Show HN**：同日或次日，美东上午 8-10 点（北京时间 20-22 点）提交，标题与正文直接用 copy-en.md。上线后 4 小时内回复每条评论。

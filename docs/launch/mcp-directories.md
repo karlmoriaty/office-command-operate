@@ -1,5 +1,8 @@
 # MCP directory submissions
 
+See `promotion-playbook.md` in this folder for the full launch plan (winget,
+Scoop, Docker MCP Catalog, community posts).
+
 Status of cmd_op in the MCP ecosystem, with the exact copy and reproducible
 steps for each platform. Repo-side prerequisites are committed:
 `server.json` (official registry), `mcpName` in `npm/package.json`, and the
