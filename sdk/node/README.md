@@ -63,6 +63,16 @@ await doc.send({ command: 'get', path: '/body/p[1]' });
 - `await exportPdf(filePath, outputPath?, options?)` → output path — PDF via an
   exporter plugin when installed, otherwise the built-in HTML → headless
   Chrome/Edge print path.
+- `await renderDiff(oldPath, newPath, { outDir?, page?, pixelTolerance?, maxDiffRatio?, ... })`
+  → `VisualDiffResult` — pixel-level regression (`cmd_op diff --visual --json`).
+  `outDir` keeps the per-page `-old`/`-new`/`-diff` PNGs; a difference resolves
+  with `identical: false`.
+- `await commentsApply(filePath, edits, { reply?, resolve?, author?, out?, ... })`
+  → `CommentsApplyResult` — one atomic review round on a .docx. `edits` is a
+  `CommentEdit[]` list or a path to an existing edits JSON file.
+- `await revisionsAccept(filePath, { id? , all?, out?, ... })` → `RevisionsResult`
+  — accept pending tracked changes; pass `id` for one stable `w:id` or
+  `all: true` for every pending revision.
 - `new ServeClient({ url?, token?, timeoutMs? })` — client for a local
   `cmd_op serve` HTTP API: `health()` and `exec(argv, { timeoutMs? })` →
   `{ exit, stdout, stderr }`.
@@ -90,6 +100,24 @@ server.kill();
 ```
 
 `serve` is a local integration surface: loopback by default, one command at a time, plain HTTP with no TLS or rate limiting. Keep it on the same machine — see [`docs/commands/serve.md`](../commands/serve.md) for the limits.
+
+## Review loop, render regression
+
+```js
+// Review round: edit threads, reply, resolve — all-or-nothing.
+const round = await oc.commentsApply('review.docx', [
+  { commentId: 1, action: 'replace', text: 'End of Q4.' },
+  { commentId: 2, action: 'insertAfter', text: 'Approved.' },
+], { reply: 'Applied — thanks.', resolve: true, out: 'review-fixed.docx' });
+// → { applied, replied, resolved, changes: [...] }
+
+// Tracked changes: accept everything (or one stable id).
+await oc.revisionsAccept('contract.docx', { all: true, out: 'contract-final.docx' });
+
+// Pixel regression: same doc twice is identical; a real edit is not.
+const vis = await oc.renderDiff('v1.docx', 'v2.docx', { outDir: '.diff', maxDiffRatio: 0.002 });
+// → { identical, pageCount: { old, new }, pages: [{ page, changedRatio, regions }] }
+```
 
 ## Errors vs business outcomes
 

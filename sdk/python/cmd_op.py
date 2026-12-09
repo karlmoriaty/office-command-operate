@@ -46,6 +46,7 @@ import time
 import socket
 import hashlib
 import shutil
+import tempfile
 import threading
 import subprocess
 import urllib.error
@@ -620,6 +621,99 @@ def export_pdf(path, output=None, binary="cmd_op", timeout=120.0, auto_install=T
     return out
 
 
+def render_diff(old, new, out_dir=None, page=None, pixel_tolerance=None,
+                max_diff_ratio=None, binary="cmd_op", timeout=180.0,
+                auto_install=True):
+    """Pixel-level render regression between two documents via
+    ``cmd_op diff --visual --json``. Returns the structured result
+    (``{"format", "identical", "pageCount", "pages": [...]}``); a difference is
+    ``identical=False``, not an exception. ``out_dir`` keeps the per-page
+    ``-old``/``-new``/``-diff`` PNGs. Only real errors (unreadable file,
+    mismatched formats) raise CmdOpError."""
+    binary = _ensure_binary(binary, auto_install)
+    argv = ["diff", os.path.abspath(old), os.path.abspath(new), "--visual", "--json"]
+    if out_dir:
+        d = os.path.abspath(out_dir)
+        os.makedirs(d, exist_ok=True)
+        argv += ["--out", d]
+    if page:
+        argv += ["--page", page]
+    if pixel_tolerance is not None:
+        argv += ["--pixel-tolerance", str(pixel_tolerance)]
+    if max_diff_ratio is not None:
+        argv += ["--max-diff-ratio", str(max_diff_ratio)]
+    r = _run_cli(binary, argv, timeout=timeout)
+    if r.returncode > 1:
+        raise CmdOpError(r.returncode, (r.stderr or r.stdout).strip() or "render diff failed")
+    env = json.loads(r.stdout)
+    return env.get("data", env)
+
+
+def comments_apply(path, edits, reply=None, resolve=False, author=None, output=None,
+                   binary="cmd_op", timeout=120.0, auto_install=True):
+    """Apply a review round to a .docx via ``cmd_op comments apply``. ``edits``
+    is a list of ``{"commentId", "action", "path"?, "text"?}`` dicts or the path
+    to an existing edits JSON file. All-or-nothing: an invalid selector aborts
+    without writing. Returns ``{"file", "out"?, "applied", "replied",
+    "resolved", "changes": [...]}``."""
+    full = os.path.abspath(path)
+    temp = None
+    if isinstance(edits, (str, bytes, os.PathLike)):
+        input_path = os.path.abspath(edits)
+    else:
+        fd, temp = tempfile.mkstemp(suffix=".json", prefix="cmd_op-edits-")
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            json.dump(edits, fh)
+        input_path = temp
+    try:
+        argv = ["comments", "apply", full, "--input", input_path, "--json"]
+        if reply is not None:
+            argv += ["--reply", reply]
+        if resolve:
+            argv.append("--resolve")
+        if author is not None:
+            argv += ["--author", author]
+        if output is not None:
+            argv += ["--out", os.path.abspath(output)]
+        binary = _ensure_binary(binary, auto_install)
+        r = _run_cli(binary, argv, timeout=timeout)
+        if r.returncode != 0:
+            raise CmdOpError(r.returncode, (r.stderr or r.stdout).strip() or "comments apply failed")
+        env = json.loads(r.stdout)
+        return env.get("data", env)
+    finally:
+        if temp:
+            try:
+                os.remove(temp)
+            except OSError:
+                pass
+
+
+def revisions_accept(path, id=None, all=False, output=None, binary="cmd_op",
+                     timeout=120.0, auto_install=True):
+    """Accept pending tracked changes in a .docx via ``cmd_op revisions accept``.
+    Pass ``id`` for one stable w:id or ``all=True`` for every pending revision
+    (exactly one). Returns ``{"file", "out"?, "action", "applied",
+    "remaining"}``."""
+    if all and id is not None:
+        raise CmdOpError(-1, "revisions_accept: pass id=<number> or all=True, not both")
+    if not all and id is None:
+        raise CmdOpError(-1, "revisions_accept: pass all=True or id=<number>")
+    argv = ["revisions", "accept", os.path.abspath(path), "--json"]
+    if all:
+        argv.append("--all")
+    else:
+        argv += ["--id", str(id)]
+    if output is not None:
+        argv += ["--out", os.path.abspath(output)]
+    binary = _ensure_binary(binary, auto_install)
+    r = _run_cli(binary, argv, timeout=timeout)
+    if r.returncode != 0:
+        raise CmdOpError(r.returncode, (r.stderr or r.stdout).strip() or "revisions accept failed")
+    env = json.loads(r.stdout)
+    return env.get("data", env)
+
+
 class ServeClient:
     """Client for a local ``cmd_op serve`` endpoint (``GET /healthz``,
     ``POST /v1/exec``). Talks HTTP only — start the server yourself::
@@ -700,7 +794,8 @@ def install():
 
 # Advertised surface = the command shell + its error. pipe_paths stays importable
 # (cmd_op.pipe_paths) as a debug helper but isn't part of the command API.
-__all__ = ["open", "create", "install", "diff", "export_pdf", "cli_path",
+__all__ = ["open", "create", "install", "diff", "export_pdf", "render_diff",
+           "comments_apply", "revisions_accept", "cli_path",
            "Document", "ServeClient", "CmdOpError"]
 
 

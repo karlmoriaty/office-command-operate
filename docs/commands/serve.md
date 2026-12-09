@@ -1,6 +1,6 @@
 # cmd_op serve
 
-> Generated from `cmd_op help serve` (v1.3.4). The CLI's help output is authoritative; regenerate this page after CLI changes.
+> Generated from `cmd_op help serve` (v1.5.0). The CLI's help output is authoritative; regenerate this page after CLI changes.
 
 ```text
 Description:
@@ -80,6 +80,39 @@ r = requests.post("http://127.0.0.1:26316/v1/exec",
                   timeout=120).json()
 print(r["exit"], r["stdout"])
 ```
+
+## Review and render workflows
+
+Every one-shot command is reachable through `/v1/exec`. Three that need a note:
+
+```bash
+# Pixel regression between two renders. exit 1 means "differences found" —
+# that's a result, not an HTTP or transport failure.
+curl -s -X POST http://127.0.0.1:26316/v1/exec \
+  -H 'Content-Type: application/json' \
+  -d '{"args":["diff","v1.docx","v2.docx","--visual","--json","--max-diff-ratio","0.002","--out",".diff"]}'
+
+# One atomic review round: edit comment threads, reply, resolve.
+curl -s -X POST http://127.0.0.1:26316/v1/exec \
+  -H 'Content-Type: application/json' \
+  -d '{"args":["comments","apply","review.docx","--input","edits.json","--reply","Applied","--resolve","--json"]}'
+
+# Accept every pending tracked change (or --id N for one stable w:id).
+curl -s -X POST http://127.0.0.1:26316/v1/exec \
+  -H 'Content-Type: application/json' \
+  -d '{"args":["revisions","accept","contract.docx","--all","--json"]}'
+
+# Force the OS-native renderer for screenshots (Word/PowerPoint on Windows);
+# `html` is the headless-Chrome/Edge path, `auto` picks per platform.
+curl -s -X POST http://127.0.0.1:26316/v1/exec \
+  -H 'Content-Type: application/json' \
+  -d '{"args":["view","deck.pptx","screenshot","--render","native","--page","1-3","-o","slide.png"]}'
+```
+
+These are still one-shot calls: `serve` rejects long-running verbs (`serve`,
+`watch`, `mcp`, `install`) with HTTP 400. `diff` exit 1 and CLI error exits are
+returned in the `exit` field rather than mapped to HTTP status codes; check
+`exit` and parse `stdout` (the `--json` envelope) yourself.
 
 > On Windows, a non-loopback `HttpListener` prefix may need a one-time URL reservation:
 > `netsh http add urlacl url=http://0.0.0.0:26316/ user=%USERNAME%`

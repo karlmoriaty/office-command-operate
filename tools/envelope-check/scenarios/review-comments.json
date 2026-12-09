@@ -1,0 +1,70 @@
+{
+  "name": "review comments",
+  "description": "comments list/apply on the three-comment fixture: an unknown id aborts without writing, then a full round rewrites the body, replies on each thread and resolves it. Skipped on binaries older than 1.4.0, which do not know the commands.",
+  "file": "examples/review/comments.docx",
+  "minVersion": "1.4.0",
+  "scratch": true,
+  "env": { "CMD_OP_NO_UPDATE": "1" },
+  "steps": [
+    {
+      "name": "list sees the three open threads",
+      "args": ["comments", "list", "{file}", "--json"],
+      "assert": [
+        { "path": "success", "equals": true },
+        { "path": "data.format", "equals": "docx" },
+        { "path": "data.count", "equals": 3 },
+        { "path": "data.comments[0].author", "equals": "Alice" },
+        { "path": "data.comments[0].resolved", "equals": false },
+        { "path": "data.comments[2].author", "equals": "Carol" },
+        { "path": "data.comments[0].anchoredTo", "matches": "^/body/" }
+      ]
+    },
+    {
+      "name": "an unknown comment id aborts without writing",
+      "args": ["comments", "apply", "{file}", "--input", "examples/review/bad-edits.json", "--json"],
+      "expectExit": 1,
+      "assert": [
+        { "path": "success", "equals": false },
+        { "path": "error.code", "equals": "comment_not_found" }
+      ]
+    },
+    {
+      "name": "the aborted round left the document untouched",
+      "args": ["comments", "list", "{file}", "--json"],
+      "assert": [
+        { "path": "data.count", "equals": 3 },
+        { "path": "data.comments[0].resolved", "equals": false }
+      ]
+    },
+    {
+      "name": "apply rewrites, replies and resolves",
+      "args": ["comments", "apply", "{file}", "--input", "examples/review/apply-edits.json", "--reply", "Handled in this revision.", "--resolve", "--author", "ReviewBot", "--json"],
+      "assert": [
+        { "path": "success", "equals": true },
+        { "path": "data.applied", "equals": 3 },
+        { "path": "data.replied", "equals": 3 },
+        { "path": "data.resolved", "equals": 3 }
+      ]
+    },
+    {
+      "name": "the threads now carry replies and are resolved",
+      "args": ["comments", "list", "{file}", "--json"],
+      "assert": [
+        { "path": "data.count", "equals": 6 },
+        { "path": "data.comments[0].resolved", "equals": true },
+        { "path": "data.comments[0].replies", "equals": 1 },
+        { "path": "data.comments[3].author", "equals": "ReviewBot" },
+        { "path": "data.comments[3].parentId", "equals": "1" }
+      ]
+    },
+    {
+      "name": "the body carries the replaced and inserted text",
+      "args": ["view", "{file}", "text"],
+      "envelope": "ignore",
+      "assert": [
+        { "path": "$stdout", "contains": "The quarterly sales report is due at the end of the quarter." },
+        { "path": "$stdout", "contains": "Audited totals are attached in Appendix B." }
+      ]
+    }
+  ]
+}

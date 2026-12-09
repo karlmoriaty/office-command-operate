@@ -1,0 +1,5 @@
+[
+  { "commentId": 1, "action": "replace", "text": "The quarterly sales report is due at the end of the quarter." },
+  { "commentId": 2, "action": "insertAfter", "text": "Audited totals are attached in Appendix B." },
+  { "commentId": 3, "action": "replace", "text": "Please review the attached chart; design sign-off is tracked in DOC-42." }
+]

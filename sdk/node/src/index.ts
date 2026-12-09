@@ -130,6 +130,87 @@ export interface DiffResult {
   sections: DiffSection[];
 }
 
+export interface VisualDiffRegion {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export interface VisualDiffPage {
+  page: number;
+  status: 'identical' | 'changed' | 'only_old' | 'only_new';
+  diffRatio: number;
+  changedPixels: number;
+  viewport: { width: number; height: number };
+  regions: VisualDiffRegion[];
+}
+
+export interface VisualDiffResult {
+  format: 'docx' | 'xlsx' | 'pptx';
+  mode: 'visual';
+  identical: boolean;
+  tolerance: number;
+  maxDiffRatio: number;
+  pageCount: { old: number; new: number };
+  pages: VisualDiffPage[];
+}
+
+export interface RenderDiffOptions extends CliCallOptions {
+  /** Directory to write <page>-old.png / -new.png / -diff.png into. */
+  outDir?: string;
+  /** Limit to pages/slides: N, M-N, or a comma list. */
+  page?: string;
+  /** Per-channel difference (0-255) treated as identical. Default 8. */
+  pixelTolerance?: number;
+  /** Changed-pixel ratio a page may have and still count as identical. */
+  maxDiffRatio?: number;
+}
+
+export interface CommentEdit {
+  commentId: number | string;
+  action: 'replace' | 'insertAfter' | 'delete';
+  path?: string;
+  text?: string;
+}
+
+export interface CommentsApplyOptions extends CliCallOptions {
+  /** Reply text added to every edited comment. */
+  reply?: string;
+  /** Mark every edited comment as resolved. */
+  resolve?: boolean;
+  /** Author name for the reply. */
+  author?: string;
+  /** Write to this path instead of editing the file in place. */
+  out?: string;
+}
+
+export interface CommentsApplyResult {
+  file: string;
+  out?: string;
+  applied: number;
+  replied: number;
+  resolved: number;
+  changes: { commentId: number | string; action: string; path: string }[];
+}
+
+export interface RevisionsAcceptOptions extends CliCallOptions {
+  /** Stable w:id to resolve. Mutually exclusive with `all`. */
+  id?: number;
+  /** Resolve every pending revision. */
+  all?: boolean;
+  /** Write to this path instead of editing the file in place. */
+  out?: string;
+}
+
+export interface RevisionsResult {
+  file: string;
+  out?: string;
+  action: 'accept' | 'reject';
+  applied: number;
+  remaining: number;
+}
+
 export interface CliCallOptions {
   /** CLI binary name or absolute path. Default "cmd_op". */
   binary?: string;
@@ -827,6 +908,108 @@ export async function exportPdf(
   }
   if (size === 0) throw new CmdOpError(-1, 'pdf export reported success but no file was written');
   return out;
+}
+
+/** Pixel-level comparison of two documents (`cmd_op diff --visual --json`). */
+export async function renderDiff(
+  oldPath: string,
+  newPath: string,
+  {
+    binary = 'cmd_op',
+    timeoutMs = 120000,
+    autoInstall = true,
+    outDir,
+    page,
+    pixelTolerance,
+    maxDiffRatio,
+  }: RenderDiffOptions = {}
+): Promise<VisualDiffResult> {
+  const argv = ['diff', path.resolve(oldPath), path.resolve(newPath), '--visual', '--json'];
+  if (outDir) argv.push('--out', path.resolve(outDir));
+  if (page) argv.push('--page', page);
+  if (pixelTolerance != null) argv.push('--pixel-tolerance', String(pixelTolerance));
+  if (maxDiffRatio != null) argv.push('--max-diff-ratio', String(maxDiffRatio));
+  return runJsonCli<VisualDiffResult>(argv, binary, autoInstall, timeoutMs, 'render diff');
+}
+
+/**
+ * Apply a JSON edit list to a commented document, optionally replying and
+ * resolving (`cmd_op comments apply`). `edits` is a commentId/action list or
+ * the path to an existing edits JSON file. All-or-nothing: an invalid selector
+ * aborts without writing.
+ */
+export async function commentsApply(
+  filePath: string,
+  edits: CommentEdit[] | string,
+  { binary = 'cmd_op', timeoutMs = 120000, autoInstall = true, reply, resolve, author, out }: CommentsApplyOptions = {}
+): Promise<CommentsApplyResult> {
+  const full = path.resolve(filePath);
+  let inputPath: string;
+  let temp: string | null = null;
+  if (typeof edits === 'string') {
+    inputPath = path.resolve(edits);
+  } else {
+    temp = path.join(os.tmpdir(), `cmd_op-edits-${crypto.randomUUID()}.json`);
+    fs.writeFileSync(temp, JSON.stringify(edits), 'utf8');
+    inputPath = temp;
+  }
+  try {
+    const argv = ['comments', 'apply', full, '--input', inputPath, '--json'];
+    if (reply != null) argv.push('--reply', reply);
+    if (resolve) argv.push('--resolve');
+    if (author != null) argv.push('--author', author);
+    if (out != null) argv.push('--out', path.resolve(out));
+    return await runJsonCli<CommentsApplyResult>(argv, binary, autoInstall, timeoutMs, 'comments apply');
+  } finally {
+    if (temp) {
+      try {
+        fs.unlinkSync(temp);
+      } catch {
+        /* temp file */
+      }
+    }
+  }
+}
+
+/**
+ * Accept pending tracked changes in a .docx (`cmd_op revisions accept`). Pass
+ * `id` for one stable w:id or `all: true` for every pending revision.
+ */
+export async function revisionsAccept(
+  filePath: string,
+  { id, all, out, binary = 'cmd_op', timeoutMs = 120000, autoInstall = true }: RevisionsAcceptOptions = {}
+): Promise<RevisionsResult> {
+  if (all !== true && id == null) {
+    throw new CmdOpError(-1, 'revisionsAccept: pass { all: true } or { id: <number> }');
+  }
+  const argv = ['revisions', 'accept', path.resolve(filePath), '--json'];
+  if (all) argv.push('--all');
+  else argv.push('--id', String(id));
+  if (out != null) argv.push('--out', path.resolve(out));
+  return runJsonCli<RevisionsResult>(argv, binary, autoInstall, timeoutMs, 'revisions accept');
+}
+
+/** Run a --json CLI command and unwrap the envelope; exit 1 is a result for diff. */
+async function runJsonCli<T>(
+  argv: string[],
+  binary: string,
+  autoInstall: boolean,
+  timeoutMs: number,
+  what: string
+): Promise<T> {
+  const bin = await ensureCliBinary(binary, autoInstall);
+  const r = spawnCli(bin, argv, { timeout: timeoutMs });
+  if (r.error) throw new CmdOpError(-1, r.error.message);
+  const status = r.status == null ? -1 : r.status;
+  const allowExit1 = argv[0] === 'diff';
+  if (status !== 0 && !(allowExit1 && status === 1)) {
+    throw new CmdOpError(status, (r.stderr || r.stdout || `${what} failed`).trim());
+  }
+  const env = parseEnvelope({ Stdout: r.stdout, Stderr: r.stderr, ExitCode: status });
+  if (env && typeof env === 'object' && !Array.isArray(env) && 'data' in env) {
+    return (env as { data: T }).data;
+  }
+  return env as unknown as T;
 }
 
 /**

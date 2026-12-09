@@ -86,7 +86,10 @@ async function runScenarios(
     const result = await runScenario(scenario, invoker, { cwd: scenario.cwd ?? command.cwd });
     results.push(result);
     if (!command.json) {
-      process.stderr.write(`· ${scenario.name}: ${result.ok ? "ok" : "failed"}\n`);
+      const status = result.skipped === true
+        ? `skipped (${result.skipReason ?? "not applicable"})`
+        : result.ok ? "ok" : "failed";
+      process.stderr.write(`· ${scenario.name}: ${status}\n`);
     }
   }
   return results;

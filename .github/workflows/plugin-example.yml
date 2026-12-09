@@ -1,0 +1,74 @@
+name: Example plugin
+
+# Keeps plugins/examples/exporter-epub honest end to end: build the sample,
+# lint its artifact against the exporter contract, then run the same
+# `view <file> epub` path a user would.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'plugins/**'
+      - 'src/cmd_op/**'
+      - '.github/workflows/plugin-example.yml'
+  pull_request:
+    paths:
+      - 'plugins/**'
+      - '.github/workflows/plugin-example.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build CLI
+        run: dotnet publish src/cmd_op/cmd_op.csproj -c Release -r linux-x64 -o publish --nologo
+
+      - name: Build example exporter
+        run: dotnet build plugins/examples/exporter-epub/plugin.csproj -c Release --nologo
+
+      - name: Lint the exported artifact
+        run: |
+          publish/cmd_op plugins lint plugins/examples/exporter-epub/bin/Release/net10.0/plugin \
+            --fixture examples/word/document-formatting.docx --json
+
+      - name: Export through view epub
+        env:
+          CMD_OP_PLUGIN_EXPORTER_EPUB: ${{ github.workspace }}/plugins/examples/exporter-epub/bin/Release/net10.0/plugin
+        run: |
+          publish/cmd_op view examples/word/document-formatting.docx epub --out book.epub --json
+          test -s book.epub
+          python3 - <<'PY'
+          import zipfile
+          z = zipfile.ZipFile('book.epub')
+          names = z.namelist()
+          assert names[0] == 'mimetype', names
+          assert z.read('mimetype') == b'application/epub+zip'
+          assert 'META-INF/container.xml' in names
+          assert 'OEBPS/content.opf' in names
+          assert any(n.startswith('OEBPS/chapter-') for n in names)
+          print('EPUB OK:', ', '.join(names))
+          PY
+
+      - name: Missing plugin is a clean error
+        run: |
+          set +e
+          publish/cmd_op view examples/word/document-formatting.docx epub --out /tmp/no-plugin.epub --json > out.json
+          status=$?
+          set -e
+          test "$status" -eq 1
+          grep -q '"exporter_not_found"' out.json

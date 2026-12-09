@@ -36,6 +36,12 @@ export interface Scenario {
   description?: string;
   file?: string;
   /**
+   * Minimum CLI version the scenario targets (`n.n.n`). The runner asks the
+   * binary for `--version` and skips the scenario when it is older, so a
+   * scenario may land on main before the matching release ships.
+   */
+  minVersion?: string;
+  /**
    * Copy `file` into a fresh temporary directory before the run and point
    * `{file}` at the copy. Lets a scenario exercise `add`/`set` against a
    * committed example without mutating the repository checkout.
@@ -78,6 +84,10 @@ export function parseScenario(raw: unknown, source = "scenario"): Scenario {
   const scratch = raw.scratch;
   if (scratch !== undefined && typeof scratch !== "boolean") {
     issues.push("'scratch' must be a boolean when present");
+  }
+  const minVersion = raw.minVersion;
+  if (minVersion !== undefined && (typeof minVersion !== "string" || !/^\d+\.\d+\.\d+$/.test(minVersion))) {
+    issues.push("'minVersion' must be a version string like 1.2.3 when present");
   }
   const env = raw.env;
   if (env !== undefined) {
@@ -165,6 +175,7 @@ export function parseScenario(raw: unknown, source = "scenario"): Scenario {
     name: name as string,
     description: typeof raw.description === "string" ? raw.description : undefined,
     file: file as string | undefined,
+    minVersion: minVersion as string | undefined,
     scratch: scratch === true,
     cwd: cwd as string | undefined,
     env: env as Record<string, string> | undefined,

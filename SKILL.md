@@ -110,13 +110,24 @@ cmd_op validate <file>             # Validate against OpenXML schema
 | `text` | Plain text extraction | `--start N --end N`, `--max-lines N` |
 | `annotated` | Text with formatting annotations | |
 | `html` | Static HTML snapshot — same renderer as `watch`, no server needed | `--browser`, `--page N` (docx), `--start N --end N` (pptx) |
-| `screenshot` / `svg` / `pdf` / `forms` | PNG via headless browser / SVG (pptx slide) / PDF (exporter plugin if installed, else built-in HTML→Chrome/Edge print) / form-fields JSON via format-handler plugin | `-o`, `--screenshot-width/-height`, pptx `--grid N` |
+| `screenshot` / `svg` / `pdf` / `epub` / `forms` | PNG via headless browser / SVG (pptx slide) / PDF (exporter plugin if installed, else built-in HTML→Chrome/Edge print) / EPUB (exporter plugin only; `exporter_not_found` otherwise) / form-fields JSON via format-handler plugin | `-o`, `--screenshot-width/-height`, pptx `--grid N` |
 
 Use `view html` for one-shot snapshots (CI artifacts, archival, diffing); use `watch` when you need live refresh or browser-side click-to-select.
 
 ### diff (`cmd_op diff <old> <new>`)
 
 Line-level comparison of two documents of the same type: docx = one `document` section, xlsx = sheets (rows as `A=value`), pptx = slides (non-empty text lines). Exit codes: 0 identical, 1 differences, 2 error. Use `--json` for `{format, identical, added, removed, sections[{name,status,changes[{type,line}]}]}`. Typical uses: contract redlines, spreadsheet change review, deck version comparison.
+
+`--visual` compares rendered pixels instead of text: both sides go through the same HTML preview as `view screenshot` (docx/pptx at native page size, xlsx one active-sheet shot at 1600x1200), pixels within `--pixel-tolerance` (default 8) count as equal, and changed pixels are clustered into regions. A page is identical when its changed ratio is at or below `--max-diff-ratio` (default 0; `0.002` is a common CI gate). `--out <dir>` writes `p001-old.png` / `p001-new.png` / `p001-diff.png` (changes in red). `--page` limits pages/slides. JSON: `{mode:"visual", identical, tolerance, maxDiffRatio, pageCount, pages[{page,status,diffRatio,changedPixels,viewport,regions[]}]}` with `status` ∈ identical/changed/only_old/only_new.
+
+```bash
+# visual regression gate in CI
+cmd_op diff baseline.pptx candidate.pptx --visual --max-diff-ratio 0.002 --out /tmp/diff --json
+# inspect one page and keep the red-overlay image
+cmd_op diff a.docx b.docx --visual --page 3 --out ./artifacts
+```
+
+Visual comparison is deterministic for the same document and machine (two renders are byte-identical), but compare on the same OS/font setup — different fonts change glyph rasterization.
 
 ### get
 
@@ -241,6 +252,24 @@ cmd_op set doc.docx / --find draft --replace final --prop revision.author=Alice
 cmd_op set slides.pptx / --find draft --replace final
 ```
 
+### Review loop — comments and tracked changes
+
+Two command groups wrap the review round; both write atomically (temp copy + promote) and support `--out`.
+
+```bash
+# Word/PPT comments: list threads, then act on a whole review in one pass
+cmd_op comments list review.docx --json
+cmd_op comments apply review.docx --input edits.json \
+    --reply "Handled in this revision." --resolve --author Reviewer --json
+
+# Word tracked changes: list, accept/reject one by id or all
+cmd_op revisions list contract.docx --json
+cmd_op revisions accept contract.docx --id 1048590 --json
+cmd_op revisions reject contract.docx --all --json
+```
+
+`edits.json` is `[{commentId, path?, action: replace|insertAfter|delete, text?}]`; `path` defaults to the comment's anchored paragraph. Any unknown id or bad selector aborts before writing (`comment_not_found` / `bad_selector`), so a failed round never leaves a half-edited file. Detail: [comments](docs/commands/comments.md) · [revisions](docs/commands/revisions.md).
+
 **Path controls search scope:** `/` = whole document, `/body/p[1]` or `/slide[N]/shape[M]` = specific element, `/header[1]` / `/footer[1]` = headers/footers.
 
 **Notes:**
@@ -330,7 +359,7 @@ When using `--after` or `--before`, `--to` can be omitted — the target contain
 
 **Atomic by default (v1.0.137+):** every item still runs and is reported (so `N succeeded, M failed` stays meaningful and every failure surfaces), but if *any* item fails the whole batch rolls back — the file on disk is left byte-identical to before the batch ran (confirmed live in both standalone and resident mode). Use `--best-effort` to restore the old apply-what-succeeds behavior (useful for lossy `dump→batch` replays where losing the whole thing over one unsupported item is worse than a partial result). `--stop-on-error` only changes how early the run stops (remaining items are `skipped`), not whether what ran gets kept — combine it with `--best-effort` if you want "stop at first failure but keep what already succeeded." `--force` is unrelated — it's only the docx-protection bypass. Failed items carry a machine-readable `code` field (same list as `error.code`); a rolled-back batch's JSON summary carries `"atomicRolledBack": true`.
 
-`cmd_op dump <file> [<path>]` emits a replayable batch JSON for round-trip — `.docx` (full coverage), `.pptx` (text/tables/pictures/charts/notes/theme + OLE/3D/video/audio/SmartArt/morph/p15 transitions via raw-set passthrough), and `.xlsx` (cells/formulas/styles + tables, conditional formatting, validations, comments, charts, sparklines, pictures, shapes, pivot tables; slicers/chartEx/OLE via verbatim carrier). Path defaults to `/` (whole document); pass a subtree path (docx: `/body`, `/body/p[N]`, `/body/tbl[N]`, `/theme`, `/settings`, `/numbering`, `/styles`; xlsx: `/SheetName`, `/sheet[N]`) to scope the dump. `cmd_op refresh <file.docx>` recalculates TOC page numbers / PAGE / cross-references after replay (Word backend on Windows; headless-HTML fallback elsewhere). `cmd_op plugins list` extends support to `.doc` and `.hwpx`, and to PDF export via exporter plugins — PDF export also works without plugins through built-in HTML→Chrome/Edge printing.
+`cmd_op dump <file> [<path>]` emits a replayable batch JSON for round-trip — `.docx` (full coverage), `.pptx` (text/tables/pictures/charts/notes/theme + OLE/3D/video/audio/SmartArt/morph/p15 transitions via raw-set passthrough), and `.xlsx` (cells/formulas/styles + tables, conditional formatting, validations, comments, charts, sparklines, pictures, shapes, pivot tables; slicers/chartEx/OLE via verbatim carrier). Path defaults to `/` (whole document); pass a subtree path (docx: `/body`, `/body/p[N]`, `/body/tbl[N]`, `/theme`, `/settings`, `/numbering`, `/styles`; xlsx: `/SheetName`, `/sheet[N]`) to scope the dump. `cmd_op refresh <file.docx>` recalculates TOC page numbers / PAGE / cross-references after replay (Word backend on Windows; headless-HTML fallback elsewhere). `cmd_op plugins list` extends support to `.doc` and `.hwpx`, and to PDF export via exporter plugins — PDF export also works without plugins through built-in HTML→Chrome/Edge printing. `cmd_op view <file> epub` needs an exporter plugin (there is no built-in EPUB writer); [plugins/examples/exporter-epub](plugins/examples/exporter-epub) is a copyable .NET sample. `cmd_op plugins lint <plugin> --fixture <file>` checks a dump-reader's JSONL against the schemas or an exporter's artifact against its container rules (EPUB OCF, PDF header/EOF); the authoring guide is [docs/plugins/authoring.md](docs/plugins/authoring.md).
 
 ```bash
 echo '[

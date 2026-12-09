@@ -22,6 +22,9 @@ export interface StepResult {
 export interface ScenarioResult {
   name: string;
   ok: boolean;
+  /** True when the binary predates the scenario's minVersion. */
+  skipped?: boolean;
+  skipReason?: string;
   steps: StepResult[];
   failureCount: number;
 }
@@ -39,10 +42,43 @@ export async function runScenario(
   invoker: CliInvoker,
   options: RunOptions = {},
 ): Promise<ScenarioResult> {
+  if (scenario.minVersion !== undefined) {
+    const skipReason = await versionGap(scenario.minVersion, invoker);
+    if (skipReason !== undefined) {
+      return { name: scenario.name, ok: true, skipped: true, skipReason, steps: [], failureCount: 0 };
+    }
+  }
   if (scenario.scratch === true) {
     return runScratchScenario(scenario, invoker, options);
   }
   return runSteps(scenario, invoker, options);
+}
+
+/**
+ * Returns a reason when the CLI is older than `minVersion`, undefined when it
+ * is new enough. An unreadable version is treated as too old: the scenario
+ * exercises a feature the binary may not have, and guessing "new" would turn
+ * an honest skip into a confusing failure.
+ */
+async function versionGap(minVersion: string, invoker: CliInvoker): Promise<string | undefined> {
+  let output = "";
+  try {
+    const result = await invoker.run(["--version"]);
+    output = result.stdout.trim();
+  } catch {
+    return `requires cmd_op >= ${minVersion} (version could not be read)`;
+  }
+  const match = /^(\d+)\.(\d+)\.(\d+)/.exec(output);
+  if (match === null) return `requires cmd_op >= ${minVersion} (version unreadable: ${output || "empty"})`;
+  const actual = match.slice(1, 4).map((part) => Number(part));
+  const required = minVersion.split(".").map((part) => Number(part));
+  for (let i = 0; i < 3; i += 1) {
+    const actualPart = actual[i] ?? 0;
+    const requiredPart = required[i] ?? 0;
+    if (actualPart > requiredPart) return undefined;
+    if (actualPart < requiredPart) return `requires cmd_op >= ${minVersion} (binary is ${match[0]})`;
+  }
+  return undefined;
 }
 
 /**

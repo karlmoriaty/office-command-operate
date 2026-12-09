@@ -25,6 +25,7 @@ examples/
 │   ├── numbering.{md,sh,py,docx}            # list/numbering styles
 │   ├── diagram.{md,sh,py,docx}              # Mermaid diagrams — native editable shapes + full-fidelity PNG
 │   └── revisions.{md,sh,py,docx}            # tracked-change (revision) API
+├── review/                                # 🔍 Review-loop fixture — comments.{md,sh,docx} + edits JSON
 ├── excel/                                 # 📊 Excel examples — *.{md,sh,py,xlsx}
 │   ├── cell-formatting.{md,sh,py,xlsx}      # full cell property surface (fonts/fills/borders/numFmt/data)
 │   ├── conditional-formatting.{md,sh,py,xlsx}
@@ -76,6 +77,8 @@ The `.sh` and `.py` are **equivalent twins** — both regenerate the same output
 
 > The full-deck template generators under `ppt/templates/styles/*/build*.sh` are
 > standalone deck builders, not four-file API examples, so they ship as `.sh` only.
+> `review/` is a scenario fixture for `tools/envelope-check`, not an API
+> showcase, so it ships CLI script + document + edit JSON only.
 
 ---
 

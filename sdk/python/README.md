@@ -127,6 +127,27 @@ Loopback binds need no token; a non-loopback `serve` requires one (pass
 not a hardened server: one command at a time, no TLS or rate limiting — don't
 expose it directly to the internet (see `docs/commands/serve.md`).
 
+## Review loop, render regression
+
+```python
+import cmd_op
+
+# One atomic review round on a .docx: edit threads, reply, resolve.
+round = cmd_op.comments_apply("review.docx", [
+    {"commentId": 1, "action": "replace", "text": "End of Q4."},
+    {"commentId": 2, "action": "insertAfter", "text": "Approved."},
+], reply="Applied — thanks.", resolve=True, output="review-fixed.docx")
+# → {"applied", "replied", "resolved", "changes": [...]}
+
+# Accept pending tracked changes (all, or one stable w:id).
+res = cmd_op.revisions_accept("contract.docx", all=True, output="contract-final.docx")
+# → {"applied", "remaining"}
+
+# Pixel-level regression: differences are a result (identical=False), not an exception.
+vis = cmd_op.render_diff("v1.docx", "v2.docx", out_dir=".diff", max_diff_ratio=0.002)
+# → {"identical", "pageCount": {...}, "pages": [{"page", "changedRatio", "regions"}]}
+```
+
 ## Errors & resilience
 
 - Transport/process failures raise `cmd_op.CmdOpError` (`.code` carries the

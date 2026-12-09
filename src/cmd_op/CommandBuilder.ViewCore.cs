@@ -609,14 +609,14 @@ static partial class CommandBuilder
                     throw new CmdOp.Core.CliException("Forms view is only supported for .docx files.")
                     {
                         Code = "unsupported_type",
-                        ValidValues = ["text", "annotated", "outline", "stats", "issues", "html", "svg", "screenshot", "pdf", "forms"]
+                        ValidValues = ["text", "annotated", "outline", "stats", "issues", "html", "svg", "screenshot", "pdf", "epub", "forms"]
                     };
             }
             else
-                throw new CmdOp.Core.CliException($"Unknown mode: {mode}. Available: text, annotated, outline, stats, issues, html, svg, screenshot, pdf, forms")
+                throw new CmdOp.Core.CliException($"Unknown mode: {mode}. Available: text, annotated, outline, stats, issues, html, svg, screenshot, pdf, epub, forms")
                 {
                     Code = "invalid_value",
-                    ValidValues = ["text", "annotated", "outline", "stats", "issues", "html", "svg", "screenshot", "pdf", "forms"]
+                    ValidValues = ["text", "annotated", "outline", "stats", "issues", "html", "svg", "screenshot", "pdf", "epub", "forms"]
                 };
         }
         else
@@ -640,13 +640,13 @@ static partial class CommandBuilder
                     _ => throw new CmdOp.Core.CliException("Forms view is only supported for .docx files.")
                     {
                         Code = "unsupported_type",
-                        ValidValues = ["text", "annotated", "outline", "stats", "issues", "html", "svg", "screenshot", "pdf", "forms"]
+                        ValidValues = ["text", "annotated", "outline", "stats", "issues", "html", "svg", "screenshot", "pdf", "epub", "forms"]
                     }
                 },
-                _ => throw new CmdOp.Core.CliException($"Unknown mode: {mode}. Available: text, annotated, outline, stats, issues, html, svg, screenshot, pdf, forms")
+                _ => throw new CmdOp.Core.CliException($"Unknown mode: {mode}. Available: text, annotated, outline, stats, issues, html, svg, screenshot, pdf, epub, forms")
                 {
                     Code = "invalid_value",
-                    ValidValues = ["text", "annotated", "outline", "stats", "issues", "html", "svg", "screenshot", "pdf", "forms"]
+                    ValidValues = ["text", "annotated", "outline", "stats", "issues", "html", "svg", "screenshot", "pdf", "epub", "forms"]
                 }
             };
             // An empty view (e.g. --start past the end) prints nothing rather

@@ -11,6 +11,10 @@ export interface ReportOptions {
 export function formatText(results: ScenarioResult[], options: ReportOptions = {}): string {
   const lines: string[] = [];
   for (const scenario of results) {
+    if (scenario.skipped === true) {
+      lines.push(`SKIP  ${scenario.name} (${scenario.skipReason ?? "not applicable"})`);
+      continue;
+    }
     lines.push(`${scenario.ok ? "PASS" : "FAIL"}  ${scenario.name}`);
     for (const step of scenario.steps) {
       if (step.ok && options.verbose !== true) {
@@ -60,6 +64,8 @@ export interface JsonReport {
   results: Array<{
     name: string;
     ok: boolean;
+    skipped?: boolean;
+    skipReason?: string;
     steps: Array<{
       name: string;
       ok: boolean;
@@ -81,6 +87,7 @@ export function formatJson(results: ScenarioResult[]): string {
     results: results.map((result) => ({
       name: result.name,
       ok: result.ok,
+      ...(result.skipped === true ? { skipped: true, skipReason: result.skipReason } : {}),
       steps: result.steps.map((step) => ({
         name: step.name,
         ok: step.ok,

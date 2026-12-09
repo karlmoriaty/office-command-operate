@@ -1,0 +1,74 @@
+{
+  "name": "review revisions",
+  "description": "revisions list/accept/reject on the tracked-changes fixture: bad ids are clean failures, one insertion is rejected by id, then --all accepts the remainder and leaves no revision markers. Skipped on binaries older than 1.4.0, which do not know the commands.",
+  "file": "examples/word/revisions.docx",
+  "minVersion": "1.4.0",
+  "scratch": true,
+  "env": { "CMD_OP_NO_UPDATE": "1" },
+  "steps": [
+    {
+      "name": "list reports the tracked changes",
+      "args": ["revisions", "list", "{file}", "--json"],
+      "assert": [
+        { "path": "success", "equals": true },
+        { "path": "data.format", "equals": "docx" },
+        { "path": "data.count", "equals": 33 },
+        { "path": "data.revisions[0].format[\"revision.type\"]", "matches": "^(ins|del)$" }
+      ]
+    },
+    {
+      "name": "an unknown revision id is not_found",
+      "args": ["revisions", "accept", "{file}", "--id", "999999", "--json"],
+      "expectExit": 1,
+      "assert": [
+        { "path": "success", "equals": false },
+        { "path": "error.code", "equals": "not_found" }
+      ]
+    },
+    {
+      "name": "--all and --id are mutually exclusive",
+      "args": ["revisions", "reject", "{file}", "--all", "--id", "1048590", "--json"],
+      "expectExit": 1,
+      "assert": [
+        { "path": "success", "equals": false },
+        { "path": "error.code", "equals": "invalid_value" }
+      ]
+    },
+    {
+      "name": "reject one insertion by id",
+      "args": ["revisions", "reject", "{file}", "--id", "1048590", "--json"],
+      "assert": [
+        { "path": "success", "equals": true },
+        { "path": "data.action", "equals": "reject" },
+        { "path": "data.applied", "equals": 1 },
+        { "path": "data.remaining", "equals": 32 }
+      ]
+    },
+    {
+      "name": "accept the rest",
+      "args": ["revisions", "accept", "{file}", "--all", "--json"],
+      "assert": [
+        { "path": "success", "equals": true },
+        { "path": "data.action", "equals": "accept" },
+        { "path": "data.applied", "equals": 32 },
+        { "path": "data.remaining", "equals": 0 }
+      ]
+    },
+    {
+      "name": "no revision markers survive the sweep",
+      "args": ["query", "{file}", "revision", "--json"],
+      "assert": [
+        { "path": "success", "equals": true },
+        { "path": "data.matches", "equals": 0 }
+      ]
+    },
+    {
+      "name": "the swept document still validates",
+      "args": ["validate", "{file}", "--json"],
+      "assert": [
+        { "path": "success", "equals": true },
+        { "path": "data.count", "equals": 0 }
+      ]
+    }
+  ]
+}

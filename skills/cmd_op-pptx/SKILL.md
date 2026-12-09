@@ -533,6 +533,10 @@ Pick **one** path:
 
 **Optional `--grid N`** — only on user request for layout-rhythm, or when `view outline` shows anomalous layout distribution: `cmd_op view "<file>" screenshot --grid 3 -o grid.png`.
 
+**Render path** — `--render auto` (default) uses PowerPoint natively on Windows and the headless HTML pipeline elsewhere. Pass `--render native` to force the real app (error if unavailable) when fidelity matters, or `--render html` for consistency across machines. When iterating fix → re-render, `cmd_op diff old.pptx new.pptx --visual --json` (exit 1 = differences) tells you which slides actually moved pixels, cheaper than re-screenshotting every slide.
+
+**Other outputs** — `cmd_op view "<file>" pdf` prints through an exporter plugin if installed, otherwise built-in HTML → headless Chrome/Edge; `cmd_op view "<file>" epub` requires an exporter plugin (`cmd_op plugins list`), and fails with `exporter_not_found` without one.
+
 **Per-slide checklist (assume issues exist):**
 
 - **overlap** — shapes / charts / giant decorative numbers (01/02/03 100pt+) colliding

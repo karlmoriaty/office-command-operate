@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 # Distribution (pip) name. NOT the import name — the module stays `cmd_op`
 # (`import cmd_op`), like `pip install pillow` → `import PIL`.
 name = "cmd-op-sdk"
-version = "1.3.4"
+version = "1.5.0"
 description = "Thin Python SDK for the cmd_op resident pipe — forwards cmd_op commands to a running resident, no per-command process spawn. The same CLI is an MCP server for AI agents."
 readme = "README.md"
 requires-python = ">=3.8"

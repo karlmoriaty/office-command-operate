@@ -74,6 +74,11 @@ the version banner. A scenario names the document it needs and a list of steps:
 to `"strict"`; set it to `"ignore"` for commands that do not print JSON
 (`--version`, `help`). `timeoutMs` overrides the 120 s default per step.
 
+`minVersion: "n.n.n"` gates a scenario on the binary's `--version`: older
+binaries report the scenario as SKIP with the version it needs. Use it when a
+scenario exercises a feature that has landed on main but not in the latest
+release yet, so the release job stays green until the matching tag is out.
+
 ### Write scenarios
 
 Write commands mutate their target, so a scenario that runs `add`, `set` or a

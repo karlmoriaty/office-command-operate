@@ -213,15 +213,16 @@ static partial class CommandBuilder
         };
         var fixtureOption = new Option<string?>("--fixture")
         {
-            Description = "Path to a source file the dump-reader will read. " +
+            Description = "Path to a source file the plugin will read (dump-reader: the file to dump; exporter: the file to export). " +
                           "Falls back to $CMD_OP_LINT_FIXTURE if unset.",
         };
 
         var cmd = new Command("lint",
-            "Lint a dump-reader plugin against the main schema. " +
-            "Runs `plugin dump <fixture>`, parses the BatchItem stream, and verifies " +
-            "every --prop key on add commands is declared in the plugin's target-format " +
-            "schemas/help/<target>/*.json. Exits 1 if any unknown prop is found.");
+            "Lint a plugin against its declared contract. " +
+            "dump-reader: runs `plugin dump <fixture>`, parses the BatchItem stream, and verifies " +
+            "every --prop key on add/set commands is declared in the target-format " +
+            "schemas/help/<target>/*.json. exporter: runs `plugin export <fixture> --out <tmp>` and " +
+            "verifies the artifact (EPUB OCF container rules; PDF header/EOF). Exits 1 on any violation.");
         cmd.Add(nameArg);
         cmd.Add(fixtureOption);
         cmd.Add(jsonOption);
@@ -237,22 +238,31 @@ static partial class CommandBuilder
                     Suggestion = "Run `cmd_op plugins list` to see installed plugins, or provide the absolute path to the plugin executable.",
                 };
 
-            // Only dump-readers are lintable today — the lint contract is
-            // "the plugin's emitted batch must use prop keys the schema
-            // recognises". Exporters and format-handlers have their own
-            // contracts (binary output, vocabulary block) that don't go
-            // through the schema validator.
-            if (!resolved.Manifest.Kinds.Contains("dump-reader"))
+            // Two lint contracts today:
+            //   dump-reader — the plugin's emitted batch must use prop keys the
+            //                 target-format schema recognises.
+            //   exporter    — there is no command vocabulary, so the artifact
+            //                 is the contract: run the export and verify the
+            //                 output structure (EPUB container rules, PDF
+            //                 header/EOF).
+            // format-handler has its own contract (vocabulary block + save
+            // durability) that lint does not cover yet.
+            var kinds = resolved.Manifest.Kinds;
+            var isDumpReader = kinds.Contains("dump-reader");
+            var isExporter = kinds.Contains("exporter");
+            if (!isDumpReader && !isExporter)
                 throw new CliException(
-                    $"Plugin '{resolved.Manifest.Name}' is not a dump-reader; lint only applies to dump-reader plugins.")
+                    $"Plugin '{resolved.Manifest.Name}' is a {string.Join(", ", kinds)} plugin; lint covers dump-reader and exporter plugins.")
                 {
                     Code = "unsupported_plugin_kind",
                     Suggestion = "Run `cmd_op plugins info <name>` to see what kinds the plugin advertises.",
                 };
 
-            // Resolve a fixture: explicit arg → env var. No bundled fallback —
-            // a fixture is a per-plugin concern; the plugin author (or CI)
-            // pins it via --fixture or $CMD_OP_LINT_FIXTURE.
+            // Resolve a fixture: explicit arg → env var. For dump-readers this
+            // is the foreign file to dump; for exporters the native file to
+            // export. No bundled fallback — a fixture is a per-plugin concern;
+            // the plugin author (or CI) pins it via --fixture or
+            // $CMD_OP_LINT_FIXTURE.
             var srcExt = resolved.Manifest.Extensions.FirstOrDefault() ?? "";
             fixturePath ??= Environment.GetEnvironmentVariable("CMD_OP_LINT_FIXTURE");
             if (string.IsNullOrEmpty(fixturePath) || !File.Exists(fixturePath))
@@ -262,8 +272,13 @@ static partial class CommandBuilder
                     "Pass --fixture <path>, or set CMD_OP_LINT_FIXTURE.")
                 {
                     Code = "lint_fixture_missing",
-                    Suggestion = "Provide a small foreign-format file the plugin can dump.",
+                    Suggestion = isExporter
+                        ? "Provide a small .docx/.xlsx/.pptx file the plugin can export."
+                        : "Provide a small foreign-format file the plugin can dump.",
                 };
+
+            if (isExporter)
+                return RunExporterLint(resolved, fixturePath, json);
 
             // The plugin's declared target format determines which schema
             // tree to validate emitted props against (default: docx).
@@ -364,6 +379,7 @@ static partial class CommandBuilder
                 {
                     w.WriteStartObject();
                     w.WriteString("plugin", resolved.Manifest.Name);
+                    w.WriteString("kind", "dump-reader");
                     w.WriteString("path", resolved.ExecutablePath);
                     w.WriteString("fixture", fixturePath);
                     w.WriteNumber("batch_items", items.Count);
@@ -380,6 +396,12 @@ static partial class CommandBuilder
                         w.WriteEndObject();
                     }
                     w.WriteEndArray();
+                    var lintWarnings = resolved.Manifest.Warnings();
+                    if (lintWarnings.Count > 0)
+                    {
+                        w.WritePropertyName("warnings");
+                        JsonSerializer.Serialize(w, lintWarnings, PluginJsonContext.Default.ListString);
+                    }
                     w.WriteEndObject();
                 }
                 Console.WriteLine(OutputFormatter.WrapEnvelope(Encoding.UTF8.GetString(ms.ToArray())));
@@ -417,6 +439,112 @@ static partial class CommandBuilder
         }, json); });
 
         return cmd;
+    }
+
+    /// <summary>
+    /// Exporter lint: run `plugin export &lt;fixture&gt; --out &lt;target&gt;` into a
+    /// scratch file, then verify the artifact. The protocol fixes no command
+    /// vocabulary for exporters, so the output structure is the contract — an
+    /// `.epub` must satisfy the OCF rules (stored `mimetype` first, container →
+    /// OPF → manifest/spine), a `.pdf` must carry header and EOF.
+    /// </summary>
+    private static int RunExporterLint(ResolvedPlugin resolved, string fixturePath, bool json)
+    {
+        var target = resolved.Manifest.Extensions.FirstOrDefault() ?? "";
+        if (string.IsNullOrEmpty(target))
+            throw new CliException(
+                $"Exporter plugin '{resolved.Manifest.Name}' declares no output extension in its manifest.")
+            { Code = "plugin_contract_violation", Suggestion = "Add the target extension (e.g. [\".epub\"]) to the manifest." };
+        if (!target.StartsWith('.')) target = "." + target;
+
+        var tmpDir = Path.Combine(Path.GetTempPath(), "cmd_op-lint-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(tmpDir);
+        var outPath = Path.Combine(tmpDir, "output" + target);
+        List<ExportOutputCheck.Check> checks;
+        try
+        {
+            var idle = resolved.Manifest.ResolveIdleTimeout("export");
+            var run = PluginProcess.Run(new PluginProcess.RunOptions
+            {
+                ExecutablePath = resolved.ExecutablePath,
+                Arguments = new[] { "export", fixturePath, "--out", outPath },
+                IdleTimeoutSeconds = idle,
+            });
+            if (run.IdleTimedOut)
+                throw new CliException(
+                    $"Exporter plugin '{resolved.Manifest.Name}' produced no output for {idle}s — likely hung.")
+                { Code = "plugin_idle_timeout" };
+            if (run.ExitCode != 0)
+                throw new CliException(
+                    $"Plugin '{resolved.Manifest.Name}' export failed (exit {run.ExitCode}) on fixture '{fixturePath}': {TruncateForLint(run.Stderr, 500)}")
+                { Code = "plugin_failed" };
+
+            checks = ExportOutputCheck.Validate(outPath, target);
+        }
+        finally
+        {
+            try { Directory.Delete(tmpDir, recursive: true); } catch { /* best-effort */ }
+        }
+
+        var failed = checks.Where(c => !c.Ok).ToList();
+        var warnings = resolved.Manifest.Warnings();
+
+        if (json)
+        {
+            using var ms = new MemoryStream();
+            using (var w = new Utf8JsonWriter(ms))
+            {
+                w.WriteStartObject();
+                w.WriteString("plugin", resolved.Manifest.Name);
+                w.WriteString("kind", "exporter");
+                w.WriteString("path", resolved.ExecutablePath);
+                w.WriteString("fixture", fixturePath);
+                w.WriteString("target", target);
+                w.WriteBoolean("ok", failed.Count == 0);
+                w.WriteNumber("checks_passed", checks.Count - failed.Count);
+                w.WriteNumber("checks_total", checks.Count);
+                w.WritePropertyName("checks");
+                w.WriteStartArray();
+                foreach (var c in checks)
+                {
+                    w.WriteStartObject();
+                    w.WriteString("name", c.Name);
+                    w.WriteBoolean("ok", c.Ok);
+                    if (c.Detail is not null) w.WriteString("detail", c.Detail);
+                    w.WriteEndObject();
+                }
+                w.WriteEndArray();
+                if (warnings.Count > 0)
+                {
+                    w.WritePropertyName("warnings");
+                    JsonSerializer.Serialize(w, warnings, PluginJsonContext.Default.ListString);
+                }
+                w.WriteEndObject();
+            }
+            Console.WriteLine(OutputFormatter.WrapEnvelope(Encoding.UTF8.GetString(ms.ToArray())));
+        }
+        else
+        {
+            Console.WriteLine($"Plugin: {resolved.Manifest.Name}  ({resolved.ExecutablePath})");
+            Console.WriteLine($"Kind: exporter → {target}");
+            Console.WriteLine($"Fixture: {fixturePath}");
+            Console.WriteLine();
+            foreach (var c in checks)
+                Console.WriteLine($"  {(c.Ok ? "ok " : "BAD")} {c.Name}{(c.Detail is null ? "" : $"  ({c.Detail})")}");
+            Console.WriteLine();
+            Console.WriteLine(failed.Count == 0
+                ? $"Result: OK — {checks.Count}/{checks.Count} structural checks passed."
+                : $"Result: {failed.Count} of {checks.Count} structural check(s) failed.");
+            if (warnings.Count > 0)
+            {
+                Console.WriteLine();
+                Console.WriteLine("Manifest warnings:");
+                foreach (var w in warnings)
+                    Console.WriteLine($"  - {w}");
+            }
+        }
+
+        return failed.Count == 0 ? 0 : 1;
     }
 
     private sealed record LintFinding(int Index, string Type, string Element, string Prop);

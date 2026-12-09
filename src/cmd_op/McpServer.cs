@@ -216,17 +216,19 @@ public static class McpServer
         var args = p.TryGetProperty("arguments", out var a) ? a : default;
         if (string.IsNullOrEmpty(name))
             return ErrorJson(id, -32602, "Missing tool name");
-        // This server advertises exactly one tool. A misrouted call must not
-        // silently execute (it would mutate files under a bogus tool name);
-        // reject anything else the way an unknown tool should fail.
-        if (name != "cmd_op")
-            return ErrorJson(id, -32602, $"Unknown tool: {name}. This server exposes a single tool: cmd_op.");
-
+        // The server advertises a generic runner (cmd_op, plus its `run` alias)
+        // and two typed shortcuts. A misrouted call must not silently execute
+        // (it would mutate files under a bogus tool name); reject anything else
+        // the way an unknown tool should fail.
         try
         {
-            // Thin shell: the cmd_op tool takes a CLI command line in
-            // `command` and runs it through the shared System.CommandLine root.
-            var (contents, isError) = ExecuteCommandLine(args);
+            (IReadOnlyList<McpContent> contents, bool isError) = name switch
+            {
+                "cmd_op" or "run" => ExecuteCommandLine(args),
+                "diff_render" => ExecuteArgv(BuildDiffRenderArgv(args)),
+                "view_screenshot" => (RunScreenshotArgv(BuildViewScreenshotArgv(args)), false),
+                _ => throw new UnknownToolException(name),
+            };
             return WriteJson(w =>
             {
                 w.WriteStartObject();
@@ -247,6 +249,10 @@ public static class McpServer
                 w.WriteEndObject();
                 w.WriteEndObject();
             });
+        }
+        catch (UnknownToolException ex)
+        {
+            return ErrorJson(id, -32602, ex.Message);
         }
         catch (Exception ex)
         {
@@ -287,9 +293,15 @@ public static class McpServer
     // means no argument can be silently dropped (every CLI flag works for free),
     // and the model writes exactly what the skills' CLI examples show.
 
+    private sealed class UnknownToolException(string name)
+        : ArgumentException($"Unknown tool: {CmdOp.Help.SchemaHelpLoader.TruncateForError(name, 64)}. "
+            + "Available tools: cmd_op, run, diff_render, view_screenshot.");
+
     private static (IReadOnlyList<McpContent> Contents, bool IsError) ExecuteCommandLine(JsonElement args)
+        => ExecuteArgv(ExtractArgv(args));
+
+    private static (IReadOnlyList<McpContent> Contents, bool IsError) ExecuteArgv(string[] argv)
     {
-        var argv = ExtractArgv(args);
         if (argv.Length == 0)
             throw new ArgumentException("Provide the cmd_op command line as `command`, e.g. "
                 + "command=\"help\" or command=\"add deck.pptx /slide[1] --type shape --prop text=Hi\".");
@@ -312,6 +324,70 @@ public static class McpServer
             return (RunScreenshotArgv(argv), false);
         return SurfaceCliResult(RunCliRaw(argv));
     }
+
+    // Typed tools translate their JSON arguments into the exact CLI token
+    // vector, so validation and the {success,data} envelope stay in one place.
+
+    private static string[] BuildDiffRenderArgv(JsonElement args)
+    {
+        var argv = new List<string> { "diff", RequireString(args, "a"), RequireString(args, "b"), "--visual", "--json" };
+        if (OptionalString(args, "out_dir") is { } outDir) { argv.Add("--out"); argv.Add(outDir); }
+        else if (OptionalString(args, "out") is { } outPath) { argv.Add("--out"); argv.Add(outPath); }
+        if (OptionalString(args, "page") is { } page) { argv.Add("--page"); argv.Add(page); }
+        if (OptionalInt(args, "pixel_tolerance") is { } tol) { argv.Add("--pixel-tolerance"); argv.Add(tol.ToString()); }
+        if (OptionalNumber(args, "max_diff_ratio") is { } ratio)
+        {
+            argv.Add("--max-diff-ratio");
+            argv.Add(ratio.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        }
+        return argv.ToArray();
+    }
+
+    private static string[] BuildViewScreenshotArgv(JsonElement args)
+    {
+        var argv = new List<string> { "view", RequireString(args, "file"), "screenshot" };
+        if (OptionalString(args, "page") is { } page) { argv.Add("--page"); argv.Add(page); }
+        if (OptionalString(args, "grid") is { } grid) { argv.Add("--grid"); argv.Add(grid); }
+        if (OptionalString(args, "range") is { } range) { argv.Add("--range"); argv.Add(range); }
+        if (OptionalString(args, "render") is { } render) { argv.Add("--render"); argv.Add(render); }
+        if (OptionalInt(args, "width") is { } width) { argv.Add("--screenshot-width"); argv.Add(width.ToString()); }
+        if (OptionalInt(args, "height") is { } height) { argv.Add("--screenshot-height"); argv.Add(height.ToString()); }
+        if (OptionalString(args, "out") is { } outPath) { argv.Add("--out"); argv.Add(outPath); }
+        return argv.ToArray();
+    }
+
+    private static string RequireString(JsonElement args, string key)
+        => OptionalString(args, key)
+           ?? throw new ArgumentException($"Missing required argument `{key}`.");
+
+    private static string? OptionalString(JsonElement args, string key)
+        => args.ValueKind == JsonValueKind.Object
+           && args.TryGetProperty(key, out var v)
+           && v.ValueKind == JsonValueKind.String
+           && v.GetString() is { Length: > 0 } s
+            ? s
+            : null;
+
+    private static int? OptionalInt(JsonElement args, string key)
+        => args.ValueKind == JsonValueKind.Object && args.TryGetProperty(key, out var v)
+            ? v.ValueKind switch
+            {
+                JsonValueKind.Number when v.TryGetInt32(out var i) => i,
+                JsonValueKind.String when int.TryParse(v.GetString(), out var i) => i,
+                _ => null,
+            }
+            : null;
+
+    private static double? OptionalNumber(JsonElement args, string key)
+        => args.ValueKind == JsonValueKind.Object && args.TryGetProperty(key, out var v)
+            ? v.ValueKind switch
+            {
+                JsonValueKind.Number => v.GetDouble(),
+                JsonValueKind.String when double.TryParse(v.GetString(), System.Globalization.NumberStyles.Float,
+                    System.Globalization.CultureInfo.InvariantCulture, out var d) => d,
+                _ => null,
+            }
+            : null;
 
     private static string[] ExtractArgv(JsonElement args)
     {
@@ -574,6 +650,104 @@ Delivery gate (before reporting a document finished — any failure = fix and re
 
     private static void WriteToolDefinitions(Utf8JsonWriter w)
     {
+        WriteCmdOpTool(w);
+        WriteRunTool(w);
+        WriteDiffRenderTool(w);
+        WriteViewScreenshotTool(w);
+    }
+
+    private static void WriteRunTool(Utf8JsonWriter w)
+    {
+        w.WriteStartObject();
+        w.WriteString("name", "run");
+        w.WriteString("description",
+            "Alias of cmd_op with the same single `command` argument. "
+            + "Equivalent results; use whichever name your client routes more reliably.");
+        w.WriteStartObject("inputSchema");
+        w.WriteString("type", "object");
+        w.WriteStartObject("properties");
+        WriteCommandProperty(w);
+        w.WriteEndObject();
+        w.WriteStartArray("required"); w.WriteStringValue("command"); w.WriteEndArray();
+        w.WriteEndObject();
+        w.WriteEndObject();
+    }
+
+    private static void WriteDiffRenderTool(Utf8JsonWriter w)
+    {
+        w.WriteStartObject();
+        w.WriteString("name", "diff_render");
+        w.WriteString("description",
+            "Pixel-level (rendered) comparison of two Office documents. Renders both through the same "
+            + "headless pipeline as `view screenshot`, then reports a per-page change ratio and changed "
+            + "regions. Use after an edit to check that layout was not broken. A difference is a normal "
+            + "result (not an error): identical pages give `identical: true`. Pass `out_dir` to keep "
+            + "<page>-old/new/diff.png images.");
+        w.WriteStartObject("inputSchema");
+        w.WriteString("type", "object");
+        w.WriteStartObject("properties");
+        WriteStringProp(w, "a", "Original document path (.docx/.xlsx/.pptx).");
+        WriteStringProp(w, "b", "Updated document path (same type as `a`).");
+        WriteStringProp(w, "out_dir", "Directory to write <page>-old.png / -new.png / -diff.png into.");
+        WriteStringProp(w, "page", "Limit to pages/slides: N, M-N, or a comma list. Default: every page.");
+        WriteIntProp(w, "pixel_tolerance", "Per-channel difference (0-255) treated as identical. Default 8.");
+        WriteNumberProp(w, "max_diff_ratio", "Changed-pixel ratio a page may have and still count as identical. Default 0; CI often uses 0.002.");
+        w.WriteEndObject();
+        w.WriteStartArray("required"); w.WriteStringValue("a"); w.WriteStringValue("b"); w.WriteEndArray();
+        w.WriteEndObject();
+        w.WriteEndObject();
+    }
+
+    private static void WriteViewScreenshotTool(Utf8JsonWriter w)
+    {
+        w.WriteStartObject();
+        w.WriteString("name", "view_screenshot");
+        w.WriteString("description",
+            "Render a document page (or a whole-doc contact sheet) and return it as a PNG image block. "
+            + "Use for visual audits: read the rendered result, not just extracted text.");
+        w.WriteStartObject("inputSchema");
+        w.WriteString("type", "object");
+        w.WriteStartObject("properties");
+        WriteStringProp(w, "file", "Office document path (.docx, .xlsx, .pptx).");
+        WriteStringProp(w, "page", "Page filter (e.g. 1, 2-5). Screenshot default: 1.");
+        WriteStringProp(w, "grid", "Contact sheet columns; bare/bare `auto` picks a square-ish count.");
+        WriteStringProp(w, "range", "Restrict to a region: xlsx cell range or an element data-path.");
+        WriteStringProp(w, "render", "Rendering path for docx/pptx: auto (default), native, html.");
+        WriteIntProp(w, "width", "Viewport width in px. Default 1600.");
+        WriteIntProp(w, "height", "Viewport height in px. Default 1200.");
+        WriteStringProp(w, "out", "Keep the PNG at this path (otherwise it is returned inline only).");
+        w.WriteEndObject();
+        w.WriteStartArray("required"); w.WriteStringValue("file"); w.WriteEndArray();
+        w.WriteEndObject();
+        w.WriteEndObject();
+    }
+
+    private static void WriteStringProp(Utf8JsonWriter w, string name, string description)
+    {
+        w.WriteStartObject(name);
+        w.WriteString("type", "string");
+        w.WriteString("description", description);
+        w.WriteEndObject();
+    }
+
+    private static void WriteIntProp(Utf8JsonWriter w, string name, string description)
+    {
+        w.WriteStartObject(name);
+        w.WriteString("type", "integer");
+        w.WriteString("description", description);
+        w.WriteEndObject();
+    }
+
+    private static void WriteNumberProp(Utf8JsonWriter w, string name, string description)
+    {
+        w.WriteStartObject(name);
+        w.WriteString("type", "number");
+        w.WriteString("description", description);
+        w.WriteEndObject();
+    }
+
+    private static void WriteCmdOpTool(Utf8JsonWriter w)
+    {
         w.WriteStartObject();
         w.WriteString("name", "cmd_op");
         // Append a compact always-on skill-trigger summary so the agent is
@@ -584,6 +758,15 @@ Delivery gate (before reporting a document finished — any failure = fix and re
         w.WriteStartObject("inputSchema");
         w.WriteString("type", "object");
         w.WriteStartObject("properties");
+        WriteCommandProperty(w);
+        w.WriteEndObject(); // end properties
+        w.WriteStartArray("required"); w.WriteStringValue("command"); w.WriteEndArray();
+        w.WriteEndObject(); // end inputSchema
+        w.WriteEndObject(); // end tool
+    }
+
+    private static void WriteCommandProperty(Utf8JsonWriter w)
+    {
         // Single param: the cmd_op command line, as a string or a pre-split
         // argv array. Everything else (verbs, flags, schemas) is discovered via
         // `help` and the loaded skills — no per-command schema to drift.
@@ -607,10 +790,6 @@ Delivery gate (before reporting a document finished — any failure = fix and re
             + "\"view deck.pptx text\" reads it; \"view deck.pptx screenshot --page 2\" returns a rendered image; add --json to "
             + "get/query/validate for structured output. Run help first to learn the verbs and flags.");
         w.WriteEndObject();
-        w.WriteEndObject(); // end properties
-        w.WriteStartArray("required"); w.WriteStringValue("command"); w.WriteEndArray();
-        w.WriteEndObject(); // end inputSchema
-        w.WriteEndObject(); // end tool
     }
 
     // ==================== JSON-RPC Helpers ====================

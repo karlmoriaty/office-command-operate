@@ -406,6 +406,8 @@ Your first workbook is almost never correct. Treat QA as a bug hunt, not a confi
 
 `cmd_op view issues` + `view html` are the structural QA pair: `issues` catches broken formulas and empty sheets; `view html` (Read the returned HTML path) catches `###`, truncation, and token leakage. Chart fill colors / theme tints can vary across viewers — spot-check in the user's target viewer when color fidelity matters.
 
+When you need eyes on the rendered sheet rather than the HTML source, `cmd_op view "$FILE" screenshot --range 'Sheet1!A1:F20' -o crop.png` renders one sheet (1600×1200 default; `--range` crops to the region). For regression — did my formatting edit change anything else? — `cmd_op diff before.xlsx after.xlsx --visual --json` (exit 1 = pixels changed; `--max-diff-ratio 0.002` absorbs antialiasing). xlsx compares as a single page.
+
 ### Formula verification checklist
 
 - [ ] Pick 2-3 formulas at random. Run `cmd_op get` on each. Confirm the formula string is what you intended **and** `cachedValue=` is what you expect — arithmetic in your head.

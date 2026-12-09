@@ -1,6 +1,6 @@
 {
   "name": "cmd-op-sdk",
-  "version": "1.3.4",
+  "version": "1.5.0",
   "description": "Node.js SDK for cmd_op — a thin async client over the cmd_op resident pipe (read/write .docx/.xlsx/.pptx).",
   "license": "Apache-2.0",
   "author": "karlmoriaty",

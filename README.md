@@ -207,6 +207,9 @@ cmd_op view report.docx pdf -o report.pdf  # first-section page size
 cmd_op diff v1.docx v2.docx                # exit 0 identical, 1 changed
 cmd_op diff old.xlsx new.xlsx --json       # {format, identical, added, removed, sections[]}
 
+# Visual regression: render both sides, compare pixels page by page
+cmd_op diff baseline.pptx candidate.pptx --visual --max-diff-ratio 0.002 --out ./diff
+
 # HTTP API for SDKs / workflow tools
 cmd_op serve --port 26316
 curl -s localhost:26316/healthz
@@ -214,7 +217,7 @@ curl -s -X POST localhost:26316/v1/exec \
   -d '{"args":["view","deck.pptx","stats"]}'   # -> {exit,stdout,stderr}
 ```
 
-PDF export prints the exact HTML preview (hidden sidebars, one page per sheet/slide, `print-color-adjust: exact`), so what you see is what lands on paper. `diff` compares the same text model as `view text`, with xlsx rows and pptx slides as named sections.
+PDF export prints the exact HTML preview (hidden sidebars, one page per sheet/slide, `print-color-adjust: exact`), so what you see is what lands on paper. `diff` compares the same text model as `view text`, with xlsx rows and pptx slides as named sections; `--visual` switches to pixel comparison — per-page change ratio, clustered changed regions, and optional `diff.png` artifacts (unchanged content dimmed, changes in red) for review or CI gates.
 
 `serve` is a **local integration surface**, not a production server: loopback-only by default, one command at a time, plain HTTP with no TLS or rate limiting, and any caller that can reach it can run any one-shot CLI command. Keep it on the same machine; for remote access use a reverse proxy with TLS and auth (see [`docs/commands/serve.md`](docs/commands/serve.md)).
 
@@ -364,7 +367,7 @@ Three ways to wire cmd_op into an agent:
 |----------|-----|
 | **Auto-install everything** | `cmd_op install` — puts the binary on `PATH`, installs `SKILL.md` into every detected agent (Claude Code, Cursor, Windsurf, GitHub Copilot, Codex, and more), and can register the MCP server |
 | **Feed the skill file** | `curl -fsSL https://raw.githubusercontent.com/karlmoriaty/office-command-operate/main/SKILL.md` — paste it into any agent's context |
-| **MCP server** | `cmd_op mcp claude` · `cursor` · `vscode` · `lmstudio` · `opencode` — all document operations exposed over JSON-RPC, no shell access needed. `cmd_op mcp list` shows registrations |
+| **MCP server** | `cmd_op mcp claude` · `cursor` · `vscode` · `lmstudio` · `opencode` — all document operations exposed over JSON-RPC, no shell access needed. Four tools: `cmd_op` / `run` (any command), `diff_render` (pixel regression), `view_screenshot` (returns a rendered PNG). `cmd_op mcp list` shows registrations |
 
 <details>
 <summary>Use any MCP client (generic stdio config)</summary>
@@ -593,8 +596,8 @@ cmd_op --help                     # full overview
 | Command | Description |
 |---------|-------------|
 | [`create`](docs/commands/create.md) | Create a blank .docx, .xlsx, or .pptx (type from extension) |
-| [`view`](docs/commands/view.md) | View content (modes: `outline`, `text`, `annotated`, `stats` (`--page-count`), `issues`, `html`, `svg`, `screenshot`, `pdf`, `forms` (via format-handler plugin)). PDF uses an exporter plugin when installed, otherwise the built-in HTML → Chrome/Edge print pipeline. docx supports `--render auto\|native\|html`. |
-| [`diff`](docs/commands/diff.md) | Compare two documents line by line (docx paragraphs, xlsx sheet rows, pptx slide text). Exit 0 = identical, 1 = differences, 2 = error; `--json` for structured changes. |
+| [`view`](docs/commands/view.md) | View content (modes: `outline`, `text`, `annotated`, `stats` (`--page-count`), `issues`, `html`, `svg`, `screenshot`, `pdf`, `epub`, `forms` (via format-handler plugin)). PDF uses an exporter plugin when installed, otherwise the built-in HTML → Chrome/Edge print pipeline; EPUB is exporter-plugin-only. docx supports `--render auto\|native\|html`. |
+| [`diff`](docs/commands/diff.md) | Compare two documents — text mode line by line (docx paragraphs, xlsx sheet rows, pptx slide text), or `--visual` for rendered pixel comparison with per-page change ratios and changed regions. Exit 0 = identical, 1 = differences, 2 = error; `--json` for structured changes. |
 | [`load_skill`](docs/commands/skills.md) | Print embedded SKILL.md content for a specialized skill (no install) |
 | [`get`](docs/commands/get.md) | Get element and children (`--depth N`, `--json`) |
 | [`query`](docs/commands/query.md) | CSS-like query with boolean `and`/`or`, row-by-column-name (`row[Salary>5000]`), `--find` flag |
@@ -606,9 +609,11 @@ cmd_op --help                     # full overview
 | [`validate`](docs/commands/validate.md) | Validate against OpenXML schema |
 | `view <file> issues` | Enumerate document issues (text overflow, missing alt text, formula errors, ...) |
 | [`batch`](docs/commands/batch.md) | Multiple operations in a single pass (stdin, `--input`, or `--commands`; atomic by default, `--best-effort`, `--stop-on-error`) |
+| [`comments`](docs/commands/comments.md) | Review threads: `list` (author/date/text/resolved/anchor, docx+pptx) and `apply` (JSON edit list, reply + resolve, atomic all-or-nothing) |
+| [`revisions`](docs/commands/revisions.md) | Tracked changes: `list` and `accept`/`reject` by `--id N` or `--all` (docx; atomic promote) |
 | [`dump`](docs/commands/dump.md) | Serialize a `.docx`, `.pptx`, or `.xlsx` into a replayable batch JSON (round-trip via `batch`); accepts a subtree path |
 | [`refresh`](docs/commands/refresh.md) | Recalculate TOC page numbers / `PAGE` / cross-references (`.docx`; Word backend on Windows, headless-HTML fallback) |
-| [`plugins`](docs/commands/plugins.md) | List / inspect / lint installed plugins (extend to `.doc`, `.hwpx`, `.pdf` export via dump-reader / exporter / format-handler kinds) |
+| [`plugins`](docs/commands/plugins.md) | List / inspect / lint installed plugins (extend to `.doc`, `.hwpx`, `.pdf`/`.epub` export via dump-reader / exporter / format-handler kinds). `lint` validates dump-reader JSONL against the schema and exporter artifacts against their container rules (EPUB OCF, PDF header/EOF). |
 | [`merge`](docs/commands/merge.md) | Template merge — replace `{{key}}` placeholders with JSON data |
 | [`watch`](docs/commands/watch.md) | Live HTML preview in browser with auto-refresh |
 | [`serve`](docs/commands/serve.md) | Local HTTP API (`GET /healthz`, `POST /v1/exec`) for SDKs, n8n/Dify, and other-language automation. Loopback by default; `--token` for remote binds. |

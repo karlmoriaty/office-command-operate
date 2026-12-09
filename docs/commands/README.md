@@ -7,7 +7,7 @@ authoritative, version-matched text.
 | Page | Command | Purpose |
 |---|---|---|
 | [create](create.md) | `create` | Create a blank .docx/.xlsx/.pptx |
-| [view](view.md) | `view` | View as text, outline, stats, issues, html, svg, screenshot, pdf |
+| [view](view.md) | `view` | View as text, outline, stats, issues, html, svg, screenshot, pdf, epub |
 | [diff](diff.md) | `diff` | Compare two documents line by line (docx/xlsx/pptx) |
 | [get](get.md) | `get` | Read one element and its children |
 | [query](query.md) | `query` | CSS-like selectors, including row-by-column filters |
@@ -18,10 +18,12 @@ authoritative, version-matched text.
 | [swap](swap.md) | `swap` | Swap two elements |
 | [validate](validate.md) | `validate` | Validate against the OpenXML schema |
 | [batch](batch.md) | `batch` | Apply many operations in one pass |
+| [comments](comments.md) | `comments` | List review threads; apply edits, reply and resolve in one atomic pass |
+| [revisions](revisions.md) | `revisions` | List tracked changes; accept or reject by id or all |
 | [dump](dump.md) | `dump` | Serialize a subtree into a replayable batch |
 | [import](import.md) | `import` | Import CSV/TSV into a sheet |
 | [merge](merge.md) | `merge` | Template merge with JSON data |
-| [plugins](plugins.md) | `plugins` | List, inspect and lint plugins |
+| [plugins](plugins.md) | `plugins` | List, inspect and lint plugins (dump-reader JSONL; exporter artifacts) |
 | [mcp](mcp.md) | `mcp` | Run the MCP stdio server / register with a client |
 | [serve](serve.md) | `serve` | Local HTTP API (`/healthz`, `/v1/exec`) for SDKs and workflow tools |
 | [skills](skills.md) | `skills` | Install agent skill definitions |

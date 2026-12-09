@@ -1,0 +1,41 @@
+{
+  "name": "visual diff",
+  "description": "diff --visual renders both sides through the screenshot pipeline and reports per-page pixel differences. Needs a Chrome-family headless browser; skipped on binaries older than 1.3.5, which does not know the flag.",
+  "file": "examples/word/tables.docx",
+  "minVersion": "1.3.5",
+  "env": { "CMD_OP_NO_UPDATE": "1" },
+  "steps": [
+    {
+      "name": "a document compared with itself is identical",
+      "args": ["diff", "{file}", "{file}", "--visual", "--page", "1", "--json"],
+      "timeoutMs": 240000,
+      "assert": [
+        { "path": "success", "equals": true },
+        { "path": "data.mode", "equals": "visual" },
+        { "path": "data.format", "equals": "docx" },
+        { "path": "data.identical", "equals": true },
+        { "path": "data.pages[0].status", "equals": "identical" },
+        { "path": "data.pages[0].diffRatio", "equals": 0 }
+      ]
+    },
+    {
+      "name": "a page past the end is out of range",
+      "args": ["diff", "{file}", "{file}", "--visual", "--page", "999", "--json"],
+      "expectExit": 2,
+      "timeoutMs": 240000,
+      "assert": [
+        { "path": "success", "equals": false },
+        { "path": "error.code", "equals": "out_of_range" }
+      ]
+    },
+    {
+      "name": "--out without --visual is rejected",
+      "args": ["diff", "{file}", "{file}", "--out", "out", "--json"],
+      "expectExit": 2,
+      "assert": [
+        { "path": "success", "equals": false },
+        { "path": "error.code", "equals": "invalid_value" }
+      ]
+    }
+  ]
+}

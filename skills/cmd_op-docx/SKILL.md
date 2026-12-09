@@ -416,6 +416,19 @@ cmd_op add "$FILE" "/body/p[3]" --type footnote --prop text="See Appendix A for 
 
 **Comments and tracked changes.** Bulk accept/reject: `set "$FILE" /revision --prop revision.action=accept` (or `--prop revision.action=reject`); narrow with a selector like `/revision[@author=Alice]` or `/revision[@type=ins]`. Locate individual changes with `query ins` and `query del` (`trackedchange` is not a selector). Create tracked changes on a run with `--prop revision.type=ins|del --prop revision.author=…` (`help docx run` for the full `revision.*` set — `format`/`moveFrom`/`moveTo` too). Add a comment: `add "/body/p[4]" --type comment --prop author=… --prop text=…`; reply-thread it with `--prop parentId=N` and mark it resolved with `set "/comments/comment[N]" --prop done=true` (resolve rather than delete to keep the audit trail — `query 'comment[done=false]'` then lists what's still open). Prop schema: `help docx comment` / `help docx run`.
 
+**Review loop (batch surface).** For a whole review round, prefer the purpose-built commands over many `set` calls:
+
+```bash
+cmd_op comments list "$FILE" --json                   # every thread: id, author, state, anchored text
+cmd_op comments apply "$FILE" --input edits.json --json   # one atomic pass; bad selector aborts, nothing written
+cmd_op revisions list "$FILE" --json                  # pending ins/del/move/*PrChange with stable w:id
+cmd_op revisions accept "$FILE" --all --json          # or --id N; reject takes the same flags
+```
+
+`edits.json` is `[{"commentId":1,"action":"replace","text":"…"}]` (`action` = `replace` | `insertAfter` | `delete`; `path` defaults to the comment's anchored paragraph). `comments apply` also takes `--reply "…"` (posts on every edited thread), `--resolve`, `--author`, and `-o out.docx` (default: edit in place). `revisions accept/reject` need exactly one of `--all` or `--id N`, run on a temp copy and promote atomically, and report `{applied, remaining}`. Ids come from `revisions list` and are stable across saves.
+
+**After any edit, verify the render.** Review fixes are layout changes: run `cmd_op diff old.docx new.docx --visual --json` (exit 1 = differences found, a result not an error) or `cmd_op view "$FILE" screenshot --page 1 -o page.png` and look at the page. `--max-diff-ratio 0.002` absorbs antialiasing; above that you are looking at real pixel movement.
+
 **Watermark.** `add / --type watermark --prop text="DRAFT" --prop color=BFBFBF --prop opacity=0.8` in one command (default opacity 0.5); `set /watermark --prop opacity=…` adjusts it later.
 
 **When to switch skills.** Stay in docx for chapter drafts, ≤ 3 footnotes, ≤ 2 equations, no bibliography/cross-refs. Switch to **`academic-paper`** for citation styles (APA / Chicago / IEEE / GB 7714), in-text↔reference auto-linking, numbered equations with `\ref`, "List of Figures", or auto-updating cross-refs. Switch to **`cmd_op-word-form`** when the document's purpose is **data capture** — fillable forms, contracts with user-fill slots, questionnaires, mail-merge templates (`<w:sdt>` content controls, `<w:ffData>`, `documentProtection=forms`).

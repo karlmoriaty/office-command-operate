@@ -156,3 +156,49 @@ test("scratch copies the file and keeps the original untouched", async () => {
     await rm(source, { force: true });
   }
 });
+
+test("a scenario above the binary's version is skipped, not failed", async () => {
+  const invoker = new ScriptedInvoker([result("1.2.9\n")]);
+  const report = await runScenario(
+    parseScenario({
+      name: "future feature",
+      minVersion: "1.3.0",
+      steps: [{ args: ["--version"], envelope: "ignore" }],
+    }),
+    invoker,
+  );
+  assert.equal(report.ok, true);
+  assert.equal(report.skipped, true);
+  assert.equal(report.steps.length, 0);
+  assert.match(report.skipReason ?? "", />= 1\.3\.0/);
+  assert.deepEqual(invoker.calls, [["--version"]]);
+});
+
+test("a scenario at or above minVersion runs normally", async () => {
+  const invoker = new ScriptedInvoker([result("1.3.5\n"), result('{"success":true}')]);
+  const report = await runScenario(
+    parseScenario({
+      name: "current feature",
+      minVersion: "1.3.5",
+      steps: [{ args: ["diff", "--json"], assert: [{ path: "success", equals: true }] }],
+    }),
+    invoker,
+  );
+  assert.equal(report.skipped, undefined);
+  assert.equal(report.ok, true);
+  assert.deepEqual(invoker.calls, [["--version"], ["diff", "--json"]]);
+});
+
+test("an unreadable version skips instead of failing", async () => {
+  const invoker = new ScriptedInvoker([result("not-a-version\n")]);
+  const report = await runScenario(
+    parseScenario({
+      name: "broken version",
+      minVersion: "1.0.0",
+      steps: [{ args: ["--version"], envelope: "ignore" }],
+    }),
+    invoker,
+  );
+  assert.equal(report.ok, true);
+  assert.equal(report.skipped, true);
+});
