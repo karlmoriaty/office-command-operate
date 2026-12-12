@@ -1,0 +1,24 @@
+# cmd_op (office-command-operate)
+
+> Open-source headless Office suite for AI agents (Apache-2.0): create, read, edit, and visually inspect `.docx`, `.xlsx`, and `.pptx` files from one self-contained binary on Linux and Windows, with deterministic JSON output and built-in HTML/PNG rendering.
+
+## Core Documentation
+- Landing Page: https://karlmoriaty.github.io/office-command-operate/
+- GitHub Repository: https://github.com/karlmoriaty/office-command-operate
+- Agent Skill Definition: https://github.com/karlmoriaty/office-command-operate/blob/main/SKILL.md
+- Command Overview: https://github.com/karlmoriaty/office-command-operate/blob/main/docs/commands/README.md
+- Troubleshooting: https://github.com/karlmoriaty/office-command-operate/blob/main/docs/troubleshooting.md
+
+## Key Agent & Automation Commands
+- MCP Server Integration: https://github.com/karlmoriaty/office-command-operate/blob/main/docs/commands/mcp.md
+- Persistent Pipe Server: https://github.com/karlmoriaty/office-command-operate/blob/main/docs/commands/serve.md
+- Visual HTML/PNG Inspection (`view`): https://github.com/karlmoriaty/office-command-operate/blob/main/docs/commands/view.md
+- Structured Query (`query`): https://github.com/karlmoriaty/office-command-operate/blob/main/docs/commands/query.md
+- Document Creation (`create`): https://github.com/karlmoriaty/office-command-operate/blob/main/docs/commands/create.md
+- Batch Operations (`batch`): https://github.com/karlmoriaty/office-command-operate/blob/main/docs/commands/batch.md
+- Schema Validation (`validate`): https://github.com/karlmoriaty/office-command-operate/blob/main/docs/commands/validate.md
+- Diff & Revisions (`diff`, `revisions`): https://github.com/karlmoriaty/office-command-operate/blob/main/docs/commands/diff.md
+
+## Capabilities
+- Zero Microsoft Office dependency; deterministic JSON responses for reliable agent loops (`render -> look -> fix`).
+- Supports Word (`.docx`), Excel (`.xlsx`), and PowerPoint (`.pptx`) with Node.js (`cmd_op`) and Python (`cmd-op-sdk`) SDKs.
